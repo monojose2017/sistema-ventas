@@ -1838,7 +1838,7 @@ const db = firebase.firestore();
 // =============================================
 // VARIABLES GLOBALES
 // =============================================
-const CLAVE = "0707";
+const CLAVE = "2323";
 let msAccount = true; // Siempre conectado con Firebase
 let preciosCargados = false;
 let _cacheReportes = null;
@@ -7752,7 +7752,9 @@ function calcularUtilidad() {
         document.getElementById('ci-r-shaid-cuota-desc').textContent = cuotaShaidRecibio > 0 ? fmt(cuotaShaidRecibio) : '$0';
         document.getElementById('ci-r-shaid-pago').textContent = fmt(pagoAShaid);
         document.getElementById('ci-r-shaid-ganancia').textContent = fmt(gananciaShaid);
-        iphoneVentaSeleccionada._calc = { cuotaReal, pagoPaolaBruto, cuatroXMil, pagoPaolaNeto, utilBruta, comEnc, utilNeta, shaidCosto, pagoAShaid, gananciaShaid };
+        // Actualizar utilidad neta mostrada con la ganancia real (después de Shaid)
+        document.getElementById('ci-r-util-neta').textContent = fmt(gananciaShaid);
+        iphoneVentaSeleccionada._calc = { cuotaReal, pagoPaolaBruto, cuatroXMil, pagoPaolaNeto, utilBruta, comEnc, utilNeta: gananciaShaid, shaidCosto, pagoAShaid, gananciaShaid };
       } else {
         rowShaid.style.display = 'none';
         iphoneVentaSeleccionada._calc = { cuotaReal, pagoPaolaBruto, cuatroXMil, pagoPaolaNeto, utilBruta, comEnc, utilNeta };
@@ -7816,7 +7818,9 @@ function calcularUtilidad() {
       document.getElementById('ci-r-shaid-cuota-desc').textContent = cuotaShaidRecibio > 0 ? fmt(cuotaShaidRecibio) : '$0';
       document.getElementById('ci-r-shaid-pago').textContent = fmt(pagoAShaid);
       document.getElementById('ci-r-shaid-ganancia').textContent = fmt(gananciaShaid);
-      iphoneVentaSeleccionada._calc = { vsEfectivo, cuotaReal, pagoNetoMovisim, utilBruta, comEnc, utilNeta, shaidCosto, pagoAShaid, gananciaShaid };
+      // Actualizar utilidad neta mostrada con la ganancia real (después de Shaid)
+      document.getElementById('ci-r-util-neta').textContent = fmt(gananciaShaid);
+      iphoneVentaSeleccionada._calc = { vsEfectivo, cuotaReal, pagoNetoMovisim, utilBruta, comEnc, utilNeta: gananciaShaid, shaidCosto, pagoAShaid, gananciaShaid };
     } else {
       rowShaid.style.display = 'none';
       iphoneVentaSeleccionada._calc = { vsEfectivo, cuotaReal, pagoNetoMovisim, utilBruta, comEnc, utilNeta };
