@@ -101,10 +101,7 @@ body{font-family:'Nunito',sans-serif;background:#e8edf5;min-height:100vh;display
     <div id="menu-principal" style="display:none;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <p class="titulo-sec" style="margin:0;">¿Qué vas a registrar?</p>
-        <div style="display:flex;gap:8px;">
-          <button onclick="irA('calc-gets')" style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;border:none;box-shadow:0 4px 12px rgba(26,26,46,.5);cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center;" title="Calculadora Gets">🧮</button>
-          <button onclick="irA('mis-registros')" style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:white;border:none;box-shadow:0 4px 12px rgba(37,99,235,.4);cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center;" title="Mis Registros del Día">📋</button>
-        </div>
+        <button onclick="irA('mis-registros')" style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:white;border:none;box-shadow:0 4px 12px rgba(37,99,235,.4);cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center;" title="Mis Registros del Día">📋</button>
       </div>
       <p class="sec-titulo">Ventas</p>
       <button class="btn-menu" onclick="irA('credito')"><div class="btn-icon verde">📋</div><div class="btn-info"><div class="btn-titulo">Venta a Crédito</div><div class="btn-sub">Oficina · ET Oficina · ET Claro · Recompra · más</div></div><span class="btn-arrow">›</span></button>
@@ -280,8 +277,7 @@ body{font-family:'Nunito',sans-serif;background:#e8edf5;min-height:100vh;display
 
     <div class="divider"></div>
     <p class="sec-titulo">Inventario</p>
-    <button class="btn-menu" onclick="irA('inventario')"><div class="btn-icon azul">📦</div><div class="btn-info"><div class="btn-titulo">Inventario Android</div><div class="btn-sub">Teléfonos · Accesorios</div></div><span class="btn-arrow">›</span></button>
-    <button class="btn-menu" onclick="irA('inventario-iphone')"><div class="btn-icon" style="background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;font-size:20px;">🍎</div><div class="btn-info"><div class="btn-titulo">Inventario iPhone</div><div class="btn-sub">Gestiona tu stock de iPhones</div></div><span class="btn-arrow">›</span></button>
+    <button class="btn-menu" onclick="irA('inventario')"><div class="btn-icon azul">📦</div><div class="btn-info"><div class="btn-titulo">Inventario</div><div class="btn-sub">Teléfonos · Accesorios</div></div><span class="btn-arrow">›</span></button>
 
     <div class="divider"></div>
     <p class="sec-titulo">Control</p>
@@ -484,130 +480,6 @@ body{font-family:'Nunito',sans-serif;background:#e8edf5;min-height:100vh;display
         <div id="refs-activas-lista" style="max-height:400px;overflow-y:auto;"></div>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- CALCULADORA GETS -->
-<div class="screen" id="screen-calc-gets">
-  <div class="form-header" style="background:linear-gradient(135deg,#1a1a2e,#16213e)">
-    <button class="back-btn" onclick="irA('inicio')">‹</button>
-    <div><div class="form-header-title">🧮 Calculadora Gets</div><div class="form-header-sub">¿Cuánto cobrarle al cliente?</div></div>
-  </div>
-  <div class="form-body">
-    <div id="cg-paso1">
-      <p class="sec-titulo">1. Elige el equipo</p>
-      <input type="text" id="cg-filtro" placeholder="🔍 Buscar por modelo, IMEI o color..." oninput="filtrarCalcGets()" style="width:100%;padding:11px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px;outline:none;box-sizing:border-box;margin-bottom:12px;">
-      <div id="cg-lista-equipos" style="display:flex;flex-direction:column;gap:10px;">
-        <div style="text-align:center;color:#94a3b8;padding:20px;font-size:14px;">Cargando equipos disponibles...</div>
-      </div>
-    </div>
-    <div id="cg-paso2" style="display:none;">
-      <div id="cg-equipo-sel" style="background:#f8fafc;border:2px solid #1a1a2e;border-radius:12px;padding:14px;margin-bottom:16px;"></div>
-      <p class="sec-titulo">2. Cupo aprobado por Gets</p>
-      <div class="field">
-        <label>¿Cuánto aprobó Gets? ($)</label>
-        <input type="text" id="cg-cupo" placeholder="Ej: 650.000" inputmode="numeric" oninput="formatMoney(this);calcGets()" style="font-size:18px;font-weight:700;text-align:center;">
-      </div>
-      <div id="cg-resultado" style="display:none;margin-top:8px;"></div>
-      <button onclick="document.getElementById('cg-paso1').style.display='';document.getElementById('cg-paso2').style.display='none';document.getElementById('cg-resultado').style.display='none';" style="width:100%;padding:12px;background:#f1f5f9;color:#64748b;border:none;border-radius:10px;font-weight:700;cursor:pointer;margin-top:12px;font-size:14px;">← Cambiar equipo</button>
-    </div>
-  </div>
-</div>
-
-<!-- INVENTARIO iPHONE MENU -->
-<div class="screen" id="screen-inventario-iphone">
-  <div class="form-header" style="background:linear-gradient(135deg,#1a1a2e,#16213e)">
-    <button class="back-btn" onclick="irA('gerencia')">‹</button>
-    <div><div class="form-header-title">🍎 Inventario iPhone</div><div class="form-header-sub">Gestiona tu stock de iPhones</div></div>
-  </div>
-  <div class="form-body">
-    <p class="sec-titulo">Ingresar</p>
-    <button class="btn-menu" onclick="irA('ingreso-iphone')"><div class="btn-icon" style="background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;font-size:20px;">🍎</div><div class="btn-info"><div class="btn-titulo">Ingresar iPhone</div><div class="btn-sub">Agregar al inventario</div></div><span class="btn-arrow">›</span></button>
-    <p class="sec-titulo">Consultar</p>
-    <button class="btn-menu" onclick="cargarInvIphone();irA('ver-inventario-iphone')"><div class="btn-icon verde">🔍</div><div class="btn-info"><div class="btn-titulo">Ver Inventario iPhone</div><div class="btn-sub">Consultar stock y costos</div></div><span class="btn-arrow">›</span></button>
-  </div>
-</div>
-
-<!-- INGRESAR iPHONE -->
-<div class="screen" id="screen-ingreso-iphone">
-  <div class="form-header" style="background:linear-gradient(135deg,#1a1a2e,#16213e)">
-    <button class="back-btn" onclick="irA('inventario-iphone')">‹</button>
-    <div><div class="form-header-title">🍎 Ingresar iPhone</div><div class="form-header-sub">Agregar al inventario</div></div>
-  </div>
-  <div class="form-body">
-    <div class="field">
-      <label>IMEI</label>
-      <div style="display:flex;gap:8px;">
-        <input type="text" id="ii-imei" placeholder="Escribe el IMEI" inputmode="numeric" style="flex:1;" oninput="validarIMEIiPhone()">
-        <button type="button" onclick="toggleScannerIphone()" id="scan-btn-iphone" style="padding:10px 14px;background:#1a1a2e;color:white;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">📷 Escanear</button>
-      </div>
-      <div id="ii-imei-aviso" style="display:none;margin-top:6px;background:#fee2e2;border-radius:8px;padding:10px 12px;font-size:12px;color:#b91c1c;font-weight:700;"></div>
-    </div>
-    <div id="scanner-container-iphone" style="display:none;margin-bottom:12px;">
-      <div id="qr-reader-iphone" style="width:100%;border-radius:12px;overflow:hidden;"></div>
-      <button type="button" onclick="stopScannerIphone()" style="width:100%;margin-top:8px;padding:10px;background:#dc2626;color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;">❌ Cancelar escaneo</button>
-    </div>
-    <div class="field"><label>Modelo</label>
-      <input type="text" id="ii-modelo-search" placeholder="Buscar modelo..." oninput="filtrarModeloIphone()" style="margin-bottom:6px;">
-      <div class="select-wrap"><select id="ii-modelo-sel"><option value="">Seleccionar modelo...</option></select></div>
-    </div>
-    <div class="field"><label>Color</label><input type="text" id="ii-color" placeholder="Ej: Negro, Blanco, Azul..."></div>
-    <div class="field"><label>Estado de la batería (%)</label><input type="number" id="ii-bateria" placeholder="Ej: 91" min="1" max="100" inputmode="numeric"></div>
-    <div class="field"><label>Costo</label><input type="text" id="ii-costo" placeholder="$0" oninput="formatMoney(this)"></div>
-    <div class="field"><label>Fecha Ingreso</label><input type="date" id="ii-fecha"></div>
-    <div class="field"><label>Proveedor</label><div class="select-wrap"><select id="ii-proveedor"><option value="">Seleccionar proveedor...</option></select></div></div>
-    <div class="field"><label>Local</label><div class="select-wrap"><select id="ii-local"><option value="">Seleccionar local...</option></select></div></div>
-    <div class="field"><label>Estado</label>
-      <div class="select-wrap"><select id="ii-estado">
-        <option value="DISPONIBLE">✅ Disponible</option>
-        <option value="RESERVADO">⏳ Reservado</option>
-        <option value="VENDIDO">💰 Vendido</option>
-      </select></div>
-    </div>
-    <button class="submit-btn" style="background:linear-gradient(135deg,#1a1a2e,#16213e);" onclick="guardarIngresoIphone()">Agregar iPhone al Inventario ✓</button>
-  </div>
-</div>
-
-<!-- VER INVENTARIO iPHONE -->
-<div class="screen" id="screen-ver-inventario-iphone">
-  <div class="form-header" style="background:linear-gradient(135deg,#1a1a2e,#16213e)">
-    <button class="back-btn" onclick="irA('inventario-iphone')">‹</button>
-    <div><div class="form-header-title">🔍 Inventario iPhone</div><div class="form-header-sub">Stock y costos</div></div>
-  </div>
-  <div class="form-body">
-    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-      <button onclick="filtroInvIphone='TODOS';cargarInvIphone()" id="fi-todos" style="flex:1;padding:8px;border-radius:8px;border:2px solid #1a1a2e;background:#1a1a2e;color:white;font-weight:700;font-size:12px;cursor:pointer;">Todos</button>
-      <button onclick="filtroInvIphone='DISPONIBLE';cargarInvIphone()" id="fi-disp" style="flex:1;padding:8px;border-radius:8px;border:2px solid #16a34a;background:white;color:#16a34a;font-weight:700;font-size:12px;cursor:pointer;">✅ Disponibles</button>
-      <button onclick="filtroInvIphone='VENDIDO';cargarInvIphone()" id="fi-vend" style="flex:1;padding:8px;border-radius:8px;border:2px solid #dc2626;background:white;color:#dc2626;font-weight:700;font-size:12px;cursor:pointer;">💰 Vendidos</button>
-    </div>
-    <button onclick="sincronizarEstadosIphone(this)" style="width:100%;padding:11px;background:linear-gradient(135deg,#7c3aed,#6d28d9);color:white;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;margin-bottom:12px;">🔄 Sincronizar estados con ventas</button>
-    <div id="inv-iphone-lista"></div>
-  </div>
-</div>
-
-<!-- EDITAR iPHONE -->
-<div class="screen" id="screen-editar-iphone">
-  <div class="form-header" style="background:linear-gradient(135deg,#1a1a2e,#16213e)">
-    <button class="back-btn" onclick="irA('ver-inventario-iphone')">‹</button>
-    <div><div class="form-header-title">✏️ Editar iPhone</div><div class="form-header-sub">Actualiza los datos del equipo</div></div>
-  </div>
-  <div class="form-body">
-    <div class="field"><label>IMEI</label><input type="text" id="ei-imei" placeholder="Número IMEI" inputmode="numeric"></div>
-    <div class="field"><label>Modelo</label>
-      <input type="text" id="ei-modelo-search" placeholder="Buscar modelo..." oninput="filtrarModeloIphoneEdit()" style="margin-bottom:6px;">
-      <div class="select-wrap"><select id="ei-modelo-sel"><option value="">Seleccionar modelo...</option></select></div>
-    </div>
-    <div class="field"><label>Color</label><input type="text" id="ei-color" placeholder="Ej: Negro, Blanco, Azul..."></div>
-    <div class="field"><label>Estado de la batería (%)</label><input type="number" id="ei-bateria" placeholder="Ej: 91" min="1" max="100" inputmode="numeric"></div>
-    <div class="field"><label>Costo</label><input type="number" id="ei-costo" placeholder="Ej: 2300000" inputmode="numeric"></div>
-    <div class="field"><label>Fecha de ingreso</label><input type="date" id="ei-fecha"></div>
-    <div class="field"><label>Proveedor</label><div class="select-wrap"><select id="ei-proveedor"><option value="">Seleccionar...</option></select></div></div>
-    <div class="field"><label>Local</label><div class="select-wrap"><select id="ei-local"><option value="">Seleccionar...</option></select></div></div>
-    <div class="field"><label>Estado</label><div class="select-wrap"><select id="ei-estado">
-      <option value="DISPONIBLE">✅ Disponible</option>
-      <option value="VENDIDO">💰 Vendido</option>
-    </select></div></div>
-    <button class="submit-btn" style="background:linear-gradient(135deg,#1a1a2e,#16213e);" onclick="guardarEdicionIphone()">Guardar cambios ✓</button>
   </div>
 </div>
 
@@ -1017,13 +889,11 @@ body{font-family:'Nunito',sans-serif;background:#e8edf5;min-height:100vh;display
   <div class="form-header"><button class="back-btn" onclick="irA('gerencia')">‹</button><div><div class="form-header-title">🍎 iPhone</div><div class="form-header-sub">Completar ventas y calcular utilidades</div></div></div>
   <div class="form-body">
     <!-- Tabs -->
-    <div style="display:flex;gap:8px;margin-bottom:10px;">
-      <button onclick="setTabIphone('pendientes')" id="tab-iphone-pend" style="flex:1;padding:10px;border-radius:10px;border:2px solid #1a1a2e;background:#1a1a2e;color:white;font-weight:700;cursor:pointer;font-size:13px;">⏳ Pend.</button>
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <button onclick="setTabIphone('pendientes')" id="tab-iphone-pend" style="flex:1;padding:10px;border-radius:10px;border:2px solid #1a1a2e;background:#1a1a2e;color:white;font-weight:700;cursor:pointer;font-size:13px;">⏳ Crédito Pend.</button>
       <button onclick="setTabIphone('completas')" id="tab-iphone-comp" style="flex:1;padding:10px;border-radius:10px;border:2px solid #1a1a2e;background:white;color:#1a1a2e;font-weight:700;cursor:pointer;font-size:13px;">✅ Completas</button>
       <button onclick="setTabIphone('contado')" id="tab-iphone-cont" style="flex:1;padding:10px;border-radius:10px;border:2px solid #15803d;background:white;color:#15803d;font-weight:700;cursor:pointer;font-size:13px;">💵 Contado</button>
-      <button onclick="setTabIphone('mes')" id="tab-iphone-mes" style="flex:1;padding:10px;border-radius:10px;border:2px solid #be123c;background:white;color:#be123c;font-weight:700;cursor:pointer;font-size:13px;">📅 Por Mes</button>
     </div>
-    <input type="text" id="iphone-buscar" placeholder="🔍 Buscar por nombre, referencia, IMEI..." oninput="renderListaIphone()" style="width:100%;padding:11px 14px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px;outline:none;box-sizing:border-box;margin-bottom:12px;">
     <div id="iphone-lista"></div>
 
     <!-- Resumen de utilidades -->
@@ -1047,6 +917,48 @@ body{font-family:'Nunito',sans-serif;background:#e8edf5;min-height:100vh;display
       <div style="display:flex;gap:8px;">
         <button onclick="generarReporteIphone('excel')" style="flex:1;padding:12px;background:linear-gradient(135deg,#15803d,#16a34a);color:white;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">📊 Excel</button>
         <button onclick="generarReporteIphone('pdf')" style="flex:1;padding:12px;background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">📄 PDF</button>
+      </div>
+    </div>
+
+    <!-- 3 REPORTES DE LIQUIDACIÓN -->
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid #e2e8f0;">
+      <div style="font-size:13px;font-weight:800;color:#1a1a2e;margin-bottom:12px;">📊 Reportes de Liquidación</div>
+
+      <!-- Filtros de fecha compartidos -->
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <input type="date" id="rep-desde" style="flex:1;padding:8px;border:2px solid #e2e8f0;border-radius:8px;font-size:12px;">
+        <input type="date" id="rep-hasta" style="flex:1;padding:8px;border:2px solid #e2e8f0;border-radius:8px;font-size:12px;">
+        <button onclick="document.getElementById('rep-desde').value='';document.getElementById('rep-hasta').value='';" style="padding:8px 10px;background:#64748b;color:white;border:none;border-radius:8px;font-size:11px;cursor:pointer;">Todo</button>
+      </div>
+
+      <!-- Reporte Oficina -->
+      <div style="background:#eff6ff;border-radius:12px;padding:12px;margin-bottom:10px;">
+        <div style="font-weight:800;color:#1e40af;font-size:12px;margin-bottom:6px;">🏢 Reporte Oficina</div>
+        <div style="font-size:11px;color:#64748b;margin-bottom:8px;">OME-CREDIT + E-CREDIT usuario Oficina</div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="generarReporteLiquidacion('oficina','excel')" style="flex:1;padding:9px;background:#1d4ed8;color:white;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">📊 Excel</button>
+          <button onclick="generarReporteLiquidacion('oficina','pdf')" style="flex:1;padding:9px;background:#1e40af;color:white;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">📄 PDF</button>
+        </div>
+      </div>
+
+      <!-- Reporte Paola -->
+      <div style="background:#fdf4ff;border-radius:12px;padding:12px;margin-bottom:10px;">
+        <div style="font-weight:800;color:#7c3aed;font-size:12px;margin-bottom:6px;">👤 Reporte Paola</div>
+        <div style="font-size:11px;color:#64748b;margin-bottom:8px;">E-CREDIT usuario Paola — lo que te tiene que mandar</div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="generarReporteLiquidacion('paola','excel')" style="flex:1;padding:9px;background:#7c3aed;color:white;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">📊 Excel</button>
+          <button onclick="generarReporteLiquidacion('paola','pdf')" style="flex:1;padding:9px;background:#6d28d9;color:white;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">📄 PDF</button>
+        </div>
+      </div>
+
+      <!-- Reporte Shaid -->
+      <div style="background:#fef9ec;border-radius:12px;padding:12px;">
+        <div style="font-weight:800;color:#b45309;font-size:12px;margin-bottom:6px;">🛵 Reporte Ruta (Shaid)</div>
+        <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Ventas de ruta — lo que le tienes que pagar a Shaid</div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="generarReporteLiquidacion('shaid','excel')" style="flex:1;padding:9px;background:#d97706;color:white;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">📊 Excel</button>
+          <button onclick="generarReporteLiquidacion('shaid','pdf')" style="flex:1;padding:9px;background:#b45309;color:white;border:none;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;">📄 PDF</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1073,6 +985,34 @@ body{font-family:'Nunito',sans-serif;background:#e8edf5;min-height:100vh;display
       <div class="field"><label>Cuota Inicial Sistema</label><input type="text" id="ci-cuota-sistema" placeholder="$0" oninput="formatMoney(this);calcularUtilidad()"></div>
       <div class="field"><label>Descuento al cliente</label><input type="text" id="ci-descuento" placeholder="$0" oninput="formatMoney(this);calcularUtilidad()"></div>
       <div class="field"><label>Tipo</label><div class="select-wrap"><select id="ci-tipo" onchange="onChangeTipoIphone();calcularUtilidad()"><option value="MIO">📱 iPhone mío</option><option value="OFICINA">🏢 iPhone de oficina (MOVISIM)</option></select></div></div>
+      <!-- Solo visible cuando financiera = E-CREDIT -->
+      <div class="field" id="ci-sec-usuario-ecredit" style="display:none;">
+        <label>Usuario E-CREDIT</label>
+        <div class="select-wrap"><select id="ci-usuario-ecredit" onchange="calcularUtilidad()">
+          <option value="OFICINA">🏢 Usuario Oficina</option>
+          <option value="PAOLA">👤 Usuario Paola</option>
+        </select></div>
+      </div>
+      <!-- Ruta (Shaid) — solo visible si el local de la venta es "Ruta" -->
+      <div id="ci-sec-toggle-shaid" class="field" style="display:none;flex-direction:row;align-items:center;justify-content:space-between;background:#fef9ec;border-radius:10px;padding:10px 14px;">
+        <label style="margin:0;font-weight:700;color:#b45309;">🛵 ¿Es venta de Shaid?</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:0;">
+          <input type="checkbox" id="ci-es-shaid" onchange="onChangePuntoVentaIphone();calcularUtilidad()" style="width:20px;height:20px;cursor:pointer;">
+          <span id="ci-es-shaid-label" style="font-weight:700;color:#64748b;font-size:13px;">No</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Sección Ruta (Shaid) — visible solo cuando punto_venta = SHAID -->
+    <div id="ci-sec-shaid" style="display:none;background:#fef9ec;border:1.5px solid #f59e0b;border-radius:12px;padding:12px;margin-bottom:14px;">
+      <div style="font-size:12px;font-weight:800;color:#b45309;margin-bottom:10px;">🛵 Liquidación Ruta — Shaid</div>
+      <div class="field"><label>¿Quién recibió la cuota inicial?</label>
+        <div class="select-wrap"><select id="ci-shaid-quien-cuota" onchange="calcularUtilidad()">
+          <option value="YO">Yo (oficina)</option>
+          <option value="SHAID">Shaid</option>
+        </select></div>
+      </div>
+      <div class="field"><label>Costo equipo Shaid (lo que él dice)</label><input type="text" id="ci-shaid-costo" placeholder="$0" oninput="formatMoney(this);calcularUtilidad()"></div>
     </div>
 
     <!-- Campo solo para contado -->
@@ -1092,11 +1032,26 @@ body{font-family:'Nunito',sans-serif;background:#e8edf5;min-height:100vh;display
       <div style="font-weight:800;color:#15803d;margin-bottom:10px;">📊 Cálculo automático</div>
       <div style="display:grid;gap:6px;font-size:13px;">
         <div style="display:flex;justify-content:space-between;"><span>Cuota recibida:</span><span id="ci-r-cuota-recibida" style="font-weight:700;"></span></div>
+        <div id="ci-row-pago-paola" style="display:none;flex-direction:column;gap:4px;background:#fdf4ff;border-radius:8px;padding:8px;font-size:12px;">
+          <div style="display:flex;justify-content:space-between;"><span style="color:#7c3aed;">Lo que le pagan a Paola:</span><span id="ci-r-pago-paola-bruto" style="font-weight:700;color:#7c3aed;"></span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">− $140.000 comisión</span><span style="color:#64748b;">−$140.000</span></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:#64748b;">− 4×1000</span><span id="ci-r-4x1000" style="color:#64748b;"></span></div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid #e9d5ff;padding-top:4px;"><span style="font-weight:700;color:#7c3aed;">Lo que me manda Paola:</span><span id="ci-r-pago-paola-neto" style="font-weight:800;color:#7c3aed;"></span></div>
+        </div>
         <div style="display:flex;justify-content:space-between;"><span id="ci-label-pago">Pago MOVISIM:</span><span id="ci-r-pago-movisim" style="font-weight:700;color:#0891b2;"></span></div>
         <div style="display:flex;justify-content:space-between;border-top:1px solid #bbf7d0;padding-top:6px;"><span>Utilidad bruta:</span><span id="ci-r-util-bruta" style="font-weight:800;color:#15803d;"></span></div>
         <div style="display:flex;justify-content:space-between;"><span>Comisión trabajadora:</span><span id="ci-r-com-trab" style="font-weight:700;color:#dc2626;"></span></div>
         <div style="display:flex;justify-content:space-between;"><span>Comisión encargada:</span><span id="ci-r-com-enc" style="font-weight:700;color:#dc2626;"></span></div>
         <div style="display:flex;justify-content:space-between;border-top:1px solid #bbf7d0;padding-top:6px;"><span style="font-weight:800;">Utilidad neta:</span><span id="ci-r-util-neta" style="font-weight:900;font-size:16px;color:#15803d;"></span></div>
+      </div>
+      <!-- Desglose Shaid -->
+      <div id="ci-row-shaid" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid #fde68a;flex-direction:column;gap:4px;background:#fef3c7;border-radius:8px;padding:8px;font-size:12px;">
+        <div style="font-weight:800;color:#b45309;margin-bottom:4px;">🤝 Pago a Shaid</div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:#78350f;">Costo equipo (Shaid dice):</span><span id="ci-r-shaid-costo" style="font-weight:700;color:#78350f;"></span></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:#78350f;">+ $50.000 margen</span><span style="color:#78350f;">+$50.000</span></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:#78350f;">− Cuota que recibió él:</span><span id="ci-r-shaid-cuota-desc" style="color:#78350f;"></span></div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid #fcd34d;padding-top:4px;"><span style="font-weight:800;color:#b45309;">Le pago a Shaid:</span><span id="ci-r-shaid-pago" style="font-weight:900;color:#b45309;font-size:14px;"></span></div>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid #fcd34d;padding-top:4px;margin-top:2px;"><span style="font-weight:800;color:#15803d;">Mi ganancia:</span><span id="ci-r-shaid-ganancia" style="font-weight:900;color:#15803d;font-size:14px;"></span></div>
       </div>
     </div>
 
@@ -1107,11 +1062,10 @@ body{font-family:'Nunito',sans-serif;background:#e8edf5;min-height:100vh;display
 <div class="screen" id="screen-liquidaciones">
   <div class="form-header" style="background:linear-gradient(135deg,#b45309,#d97706)"><button class="back-btn" onclick="irA('gerencia')">‹</button><div><div class="form-header-title">💱 Liquidaciones</div><div class="form-header-sub">Completa el valor que paga la financiera</div></div></div>
   <div class="form-body">
-    <!-- Tabs pendientes / completadas / por mes -->
-    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
-      <button id="liq-tab-pend" onclick="tabLiquidaciones('pendientes')" style="flex:1;min-width:40%;padding:10px;border-radius:10px;border:2px solid #d97706;background:#d97706;color:white;font-weight:700;cursor:pointer;font-size:13px;">⏳ Pendientes</button>
-      <button id="liq-tab-comp" onclick="tabLiquidaciones('completadas')" style="flex:1;min-width:40%;padding:10px;border-radius:10px;border:2px solid #d97706;background:white;color:#d97706;font-weight:700;cursor:pointer;font-size:13px;">✅ Completadas</button>
-      <button id="liq-tab-mes" onclick="tabLiquidaciones('mes')" style="flex:1;min-width:40%;padding:10px;border-radius:10px;border:2px solid #d97706;background:white;color:#d97706;font-weight:700;cursor:pointer;font-size:13px;">📅 Por Mes</button>
+    <!-- Tabs pendientes / completadas -->
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <button id="liq-tab-pend" onclick="tabLiquidaciones('pendientes')" style="flex:1;padding:10px;border-radius:10px;border:2px solid #d97706;background:#d97706;color:white;font-weight:700;cursor:pointer;font-size:13px;">⏳ Pendientes</button>
+      <button id="liq-tab-comp" onclick="tabLiquidaciones('completadas')" style="flex:1;padding:10px;border-radius:10px;border:2px solid #d97706;background:white;color:#d97706;font-weight:700;cursor:pointer;font-size:13px;">✅ Completadas</button>
     </div>
     <div id="liq-loading" style="text-align:center;padding:30px;color:#64748b;font-weight:600;">⏳ Cargando ventas...</div>
     <div id="liq-lista"></div>
@@ -1245,46 +1199,12 @@ body{font-family:'Nunito',sans-serif;background:#e8edf5;min-height:100vh;display
       <button onclick="mostrarSeccionReporte('proveedores')" id="rep-btn-prov" style="flex:1;min-width:45%;padding:12px;border-radius:12px;border:2px solid #7c3aed;background:white;color:#7c3aed;font-weight:800;font-size:13px;cursor:pointer;">🏦 Proveedores</button>
       <button onclick="mostrarSeccionReporte('proyeccion')" id="rep-btn-proy" style="flex:1;min-width:45%;padding:12px;border-radius:12px;border:2px solid #0891b2;background:white;color:#0891b2;font-weight:800;font-size:13px;cursor:pointer;">📈 Proyección</button>
       <button onclick="mostrarSeccionReporte('flujo')" id="rep-btn-flujo" style="flex:1;min-width:45%;padding:12px;border-radius:12px;border:2px solid #0f766e;background:white;color:#0f766e;font-weight:800;font-size:13px;cursor:pointer;">💵 Flujo de Caja</button>
-      <button onclick="mostrarSeccionReporte('mensual')" id="rep-btn-mensual" style="flex:1;min-width:45%;padding:12px;border-radius:12px;border:2px solid #be123c;background:white;color:#be123c;font-weight:800;font-size:13px;cursor:pointer;">📅 Por Mes</button>
     </div>
 
     <!-- FLUJO DE CAJA -->
     <div id="rep-bloque-flujo" style="display:none;">
       <div id="rep-flujo-loading" style="text-align:center;padding:30px;color:#64748b;font-weight:600;display:none;">⏳ Calculando...</div>
       <div id="rep-flujo-contenido"></div>
-    </div>
-
-    <!-- MENSUAL -->
-    <div id="rep-bloque-mensual" style="display:none;">
-      <!-- Tabs internos -->
-      <div style="display:flex;gap:8px;margin-bottom:12px;">
-        <button id="men-tab-resumen" onclick="menTab('resumen')" style="flex:1;padding:10px;border-radius:10px;border:2px solid #be123c;background:#be123c;color:white;font-weight:800;font-size:13px;cursor:pointer;">📊 Resumen</button>
-        <button id="men-tab-actividad" onclick="menTab('actividad')" style="flex:1;padding:10px;border-radius:10px;border:2px solid #be123c;background:white;color:#be123c;font-weight:800;font-size:13px;cursor:pointer;">📍 Actividad</button>
-      </div>
-      <div id="men-bloque-resumen">
-        <div id="rep-mensual-loading" style="text-align:center;padding:30px;color:#64748b;font-weight:600;display:none;">⏳ Cargando datos...</div>
-        <div id="rep-mensual-contenido"></div>
-      </div>
-      <div id="men-bloque-actividad" style="display:none;">
-        <!-- Leyenda combinada -->
-        <div style="display:flex;gap:8px;margin-bottom:10px;font-size:11px;flex-wrap:wrap;">
-          <span style="background:#dbeafe;color:#1d4ed8;border-radius:6px;padding:3px 8px;font-weight:700;">📱 Fila superior = Créditos</span>
-          <span style="background:#ede9fe;color:#4338ca;border-radius:6px;padding:3px 8px;font-weight:700;">🍎 Fila inferior = iPhone</span>
-        </div>
-        <!-- Filtros actividad -->
-        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-          <div class="select-wrap" style="flex:1;min-width:120px;">
-            <select id="men-act-mes" onchange="cargarActividadLocal()" style="padding:10px;border-radius:10px;border:1px solid #e2e8f0;font-size:13px;width:100%;">
-            </select>
-          </div>
-          <div class="select-wrap" style="flex:1;min-width:120px;">
-            <select id="men-act-local" onchange="cargarActividadLocal()" style="padding:10px;border-radius:10px;border:1px solid #e2e8f0;font-size:13px;width:100%;">
-              <option value="">Todos los locales</option>
-            </select>
-          </div>
-        </div>
-        <div id="men-act-contenido"></div>
-      </div>
     </div>
 
     <!-- PROYECCION -->
@@ -1918,7 +1838,7 @@ const db = firebase.firestore();
 // =============================================
 // VARIABLES GLOBALES
 // =============================================
-const CLAVE = "2323";
+const CLAVE = "0707";
 let msAccount = true; // Siempre conectado con Firebase
 let preciosCargados = false;
 let _cacheReportes = null;
@@ -2303,31 +2223,6 @@ function irA(s){
   if(s === 'gerencia-iphone') {
     cargarVentasIphone();
   }
-  if(s === 'calc-gets') {
-    cargarEquiposCalcGets();
-  }
-  if(s === 'ingreso-iphone') {
-    document.getElementById('ii-fecha').value = fechaHoyLocal();
-    const selProv = document.getElementById('ii-proveedor');
-    if(selProv) {
-      selProv.innerHTML = '<option value="">Seleccionar proveedor...</option>';
-      (window.CONFIG_LISTAS?.proveedores || window.CONFIG_DATA?.proveedores || []).forEach(p => selProv.innerHTML += `<option>${p}</option>`);
-    }
-    const selLocal = document.getElementById('ii-local');
-    if(selLocal) {
-      selLocal.innerHTML = '<option value="">Seleccionar local...</option>';
-      (window.CONFIG_LISTAS?.locales || []).forEach(l => selLocal.innerHTML += `<option>${l}</option>`);
-    }
-    // Cargar referencias iPhone
-    const selMod = document.getElementById('ii-modelo-sel');
-    const searchMod = document.getElementById('ii-modelo-search');
-    if(selMod) {
-      if(searchMod) searchMod.value = '';
-      const refs = window.CONFIG_DATA?.referenciasIphone || [];
-      selMod.innerHTML = '<option value="">Seleccionar modelo...</option>';
-      refs.forEach(r => selMod.innerHTML += `<option>${r}</option>`);
-    }
-  }
   if(s === 'ingresos-local') {
     const locales = window.CONFIG_LISTAS?.locales || window.CONFIG_DATA?.locales || [];
     const resp = window.CONFIG_LISTAS?.responsables || window.CONFIG_DATA?.responsables || [];
@@ -2686,36 +2581,17 @@ function corregirEditar(idx) {
   // Campos editables según tipo
   const campos = [];
   const col = window._corrTipo || '';
-  const esEgreso   = col === 'egresos_gerencia';
-  const esIngreso  = col === 'ingresos_gerencia';
-  const esCredito  = col === 'ventas_creditos';
-  const esGasto    = col === 'gastos_diarios';
-  const esIphone   = col === 'ventas_iphone';
+  const esEgreso = col === 'egresos_gerencia';
+  const esIngreso = col === 'ingresos_gerencia';
+  const esCredito = col === 'ventas_creditos';
+  const esGasto = col === 'gastos_diarios';
   const LOCALES_OPC = window.CONFIG_LISTAS?.locales || [];
   const LOCALES_CON_GENERAL = ['GENERAL', ...LOCALES_OPC];
   const RESPONSABLES = window.CONFIG_LISTAS?.responsables || [];
   const METODOS_PAGO = ['EFECTIVO','TRANSFERENCIA','MIXTO'];
   const FINANCIERAS = ['OFICINA','RECOMPRA','ALO_CREDIT','ET_OFICINA','ET_CLARO','PAYJOY','ADDI'];
-  const FINANCIERAS_IPHONE = ['E-CREDIT','OME-CREDIT','GETS','PRESTAMISTA'];
   const ESTADOS_TEL = ['DISPONIBLE','VENDIDO','EN GARANTIA','PRESTADO','ANULADO'];
-  const ESTADOS_IPHONE = ['PENDIENTE','COMPLETA','ANULADO'];
 
-  // ── ventas_iphone: solo campos que se necesitan corregir ──
-  if(esIphone) {
-    campos.push({key:'fecha',         label:'Fecha',          val:d.fecha||'',           type:'date'});
-    campos.push({key:'local',         label:'Local',          val:d.local||'',           type:'select', options:LOCALES_OPC});
-    campos.push({key:'referencia',    label:'Referencia',     val:d.referencia||'',      type:'text'});
-    campos.push({key:'financiera',    label:'Financiera',     val:d.financiera||'',      type:'select', options:FINANCIERAS_IPHONE});
-    campos.push({key:'imei',          label:'IMEI',           val:d.imei||'',            type:'text'});
-    campos.push({key:'cuota_inicial', label:'Cuota inicial',  val:d.cuota_inicial||0,    type:'number'});
-    campos.push({key:'cedula',        label:'Cédula cliente', val:d.cedula||'',          type:'text'});
-    campos.push({key:'nombre',        label:'Nombre cliente', val:d.nombre||'',          type:'text'});
-    campos.push({key:'costo',         label:'Costo',          val:d.costo||0,            type:'number'});
-    campos.push({key:'estado',        label:'Estado',         val:d.estado||'PENDIENTE', type:'select', options:ESTADOS_IPHONE});
-    campos.push({key:'liquidado',     label:'Liquidado',      val:d.liquidado||'NO',     type:'select', options:['NO','SI']});
-    campos.push({key:'pago_financiera',label:'Pago financiera',val:d.pago_financiera||0, type:'number'});
-  } else {
-  // ── otros tipos ──
   if(d.tipo !== undefined || esCredito) {
     const opcionesTipo = esEgreso
       ? ['OPERATIVO','INVERSION','PAGO DEUDA']
@@ -2753,7 +2629,6 @@ function corregirEditar(idx) {
   if(d.responsable !== undefined) campos.push({key:'responsable', label:'Responsable', val:d.responsable||'', type:'select', options:RESPONSABLES});
   if(d.precio !== undefined) campos.push({key:'precio', label:'Precio', val:d.precio||0, type:'number'});
   if(d.total !== undefined) campos.push({key:'total', label:'Total', val:d.total||0, type:'number'});
-  } // fin else (no es iPhone)
 
   const modal = document.createElement('div');
   modal.id = 'modal-corregir-editar';
@@ -3361,33 +3236,14 @@ async function guardarCostoEstimado(repId, imeiVendido) {
   try {
     // Guardar costo estimado en reposición
     await fbUpdate('reposiciones', repId, { costo_estimado: costo });
-    // Recalcular utilidad — buscar en crédito primero, luego contado
-    const imeiStr = imeiVendido.toString().trim();
-    let ventaCol = null, ventaDoc = null;
-
-    const creditosDocs = await fbQuery('ventas_creditos', 'imei', '==', imeiStr);
-    const creditoVenta = creditosDocs.find(d => d.estado !== 'ANULADO');
-    if(creditoVenta) {
-      ventaCol = 'ventas_creditos';
-      ventaDoc = creditoVenta;
-    } else {
-      const contadoDocs = await fbQuery('ventas_contado', 'imei', '==', imeiStr);
-      const contadoVenta = contadoDocs.find(d => d.estado !== 'ANULADO');
-      if(contadoVenta) { ventaCol = 'ventas_contado'; ventaDoc = contadoVenta; }
-    }
-
-    if(ventaDoc) {
-      let nuevaUtil = 0;
-      if(ventaCol === 'ventas_creditos') {
-        const cuotaNeta = parseFloat(ventaDoc.cuota_neta)||0;
-        const pagoFin   = parseFloat(ventaDoc.pago_financiera)||0;
-        nuevaUtil = cuotaNeta + pagoFin - costo;
-      } else {
-        // Contado: utilidad = precio - costo
-        const precio = parseFloat(ventaDoc.precio)||0;
-        nuevaUtil = precio - costo;
-      }
-      await fbUpdate(ventaCol, ventaDoc.id, { costo, utilidad: Math.round(nuevaUtil) });
+    // Recalcular utilidad de la venta original con este costo
+    const ventasDocs = await fbQuery('ventas_creditos', 'imei', '==', imeiVendido.toString().trim());
+    const venta = ventasDocs.find(d => d.estado !== 'ANULADO');
+    if(venta) {
+      const cuotaNeta = parseFloat(venta.cuota_neta)||0;
+      const pagoFin = parseFloat(venta.pago_financiera)||0;
+      const nuevaUtil = cuotaNeta + pagoFin - costo;
+      await fbUpdate('ventas_creditos', venta.id, { costo, utilidad: Math.round(nuevaUtil) });
     }
     mostrarToastVerde('✅ Costo estimado guardado y utilidad recalculada');
     cargarReposiciones();
@@ -3421,25 +3277,14 @@ async function completarReposicion(id) {
       const costoReal = parseFloat(telRep?.costo) || 0;
 
       if(costoReal > 0 && (rep.imei_vendido_mal || rep.imei_vendido)) {
-        const imeiVendido = (rep.imei_vendido_mal || rep.imei_vendido).toString().trim();
-        // Buscar en créditos primero, luego contado
-        let ventaCol2 = null, ventaDoc2 = null;
-        const cred2 = await fbQuery('ventas_creditos', 'imei', '==', imeiVendido);
-        if(cred2.length > 0) { ventaCol2 = 'ventas_creditos'; ventaDoc2 = cred2[0]; }
-        else {
-          const cont2 = await fbQuery('ventas_contado', 'imei', '==', imeiVendido);
-          if(cont2.length > 0) { ventaCol2 = 'ventas_contado'; ventaDoc2 = cont2[0]; }
-        }
-        if(ventaDoc2) {
-          let nuevaUtil2 = 0;
-          if(ventaCol2 === 'ventas_creditos') {
-            const cuotaNeta = parseFloat(ventaDoc2.cuota_neta)||0;
-            const cuotaReal = parseFloat(ventaDoc2.cuota_real_oficina)||0;
-            nuevaUtil2 = cuotaNeta - cuotaReal + 80000 - costoReal;
-          } else {
-            nuevaUtil2 = (parseFloat(ventaDoc2.precio)||0) - costoReal;
-          }
-          await fbUpdate(ventaCol2, ventaDoc2.id, { costo: costoReal, utilidad: Math.round(nuevaUtil2) });
+        const imeiVendido = (rep.imei_vendido_mal || rep.imei_vendido).toString();
+        const ventasDocs = await fbQuery('ventas_creditos', 'imei', '==', imeiVendido);
+        if(ventasDocs.length > 0) {
+          const venta = ventasDocs[0];
+          const cuotaNeta = parseFloat(venta.cuota_neta)||0;
+          const cuotaReal = parseFloat(venta.cuota_real_oficina)||0;
+          const nuevaUtil = cuotaNeta - cuotaReal + 80000 - costoReal;
+          await fbUpdate('ventas_creditos', venta.id, { costo: costoReal, utilidad: nuevaUtil });
           mostrarToastVerde(`✅ Reposición completada. Costo $${costoReal.toLocaleString('es-CO')} actualizado en la venta.`);
         }
       }
@@ -7340,10 +7185,10 @@ async function enviarVentaIphone() {
   ];
 
   try {
-    const imeiVenta = getVal('vi-imei')||'';
     const id = await fbAdd('ventas_iphone', {
       fecha, local, referencia: ref, financiera,
-      imei: imeiVenta,
+      punto_venta: 'OFICINA',
+      imei: getVal('vi-imei')||'',
       cedula: getVal('vi-cedula')||'',
       nombre: getVal('vi-nombre')||'',
       cuota_inicial: cuotaInicial,
@@ -7353,14 +7198,6 @@ async function enviarVentaIphone() {
       estado: 'PENDIENTE',
       liquidado: 'NO'
     });
-    // Marcar el equipo como VENDIDO en inventario_iphone si tiene IMEI
-    if(imeiVenta) {
-      try {
-        const invDocs = await fbGetAll('inventario_iphone');
-        const equipoInv = invDocs.find(d => d.imei && d.imei.trim() === imeiVenta.trim() && d.estado === 'DISPONIBLE');
-        if(equipoInv) await fbUpdate('inventario_iphone', equipoInv.id, { estado: 'VENDIDO' });
-      } catch(eInv) { console.warn('No se pudo actualizar inventario_iphone:', eInv.message); }
-    }
     if(btn) { btn.textContent = viTabActual === 'credito' ? 'Registrar Venta iPhone ✓' : 'Registrar iPhone Contado ✓'; btn.disabled = false; }
     // Limpiar formulario
     ['vi-imei','vi-cedula','vi-nombre','vi-cuota','vi-precio-contado','vi-efectivo','vi-transfer'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
@@ -7491,20 +7328,150 @@ async function generarReporteUtilIphone(formato) {
   }
 }
 
+async function generarReporteLiquidacion(tipo, formato) {
+  const desde = document.getElementById('rep-desde')?.value || '';
+  const hasta = document.getElementById('rep-hasta')?.value || '';
+
+  // Cargar todas las ventas completas
+  let ventas = iphoneVentas.filter(v => v.estado === 'COMPLETA');
+  if(desde) ventas = ventas.filter(v => (v.fecha||'') >= desde);
+  if(hasta) ventas = ventas.filter(v => (v.fecha||'') <= hasta);
+
+  let filtradas, titulo, nombreArchivo;
+  const fmtCOP = n => '$' + Math.round(n||0).toLocaleString('es-CO');
+
+  if(tipo === 'oficina') {
+    filtradas = ventas.filter(v =>
+      v.financiera === 'OME-CREDIT' ||
+      (v.financiera === 'E-CREDIT' && (v.usuario_ecredit||'OFICINA') === 'OFICINA')
+    );
+    titulo = 'Reporte Oficina — OME-CREDIT + E-CREDIT (Oficina)';
+    nombreArchivo = 'Reporte_Oficina';
+  } else if(tipo === 'paola') {
+    filtradas = ventas.filter(v => v.financiera === 'E-CREDIT' && v.usuario_ecredit === 'PAOLA');
+    titulo = 'Reporte Paola — E-CREDIT (Usuario Paola)';
+    nombreArchivo = 'Reporte_Paola';
+  } else if(tipo === 'shaid') {
+    filtradas = ventas.filter(v => v.punto_venta === 'SHAID');
+    titulo = 'Reporte Shaid — Ventas punto Shaid';
+    nombreArchivo = 'Reporte_Shaid';
+  } else { return; }
+
+  if(filtradas.length === 0) { alert('No hay ventas en ese filtro para el período seleccionado'); return; }
+
+  if(tipo === 'shaid') {
+    // Columnas especiales para Shaid
+    const filas = filtradas.map(v => [
+      v.fecha||'', v.local||'', v.ref||'', v.financiera||'',
+      v.imei||'', v.nombre||'', v.cedula||'',
+      v.cuotaInicial||0,
+      v.shaid_quien_cuota||'YO',
+      v.shaid_costo||0,
+      (v.shaid_costo||0)+50000,
+      v.shaid_quien_cuota==='SHAID' ? (v.cuotaInicial||0) : 0,
+      v.pago_a_shaid||0,
+      v.ganancia_shaid||0
+    ]);
+    let totalPagoShaid = 0, totalGanancia = 0;
+    filtradas.forEach(v => { totalPagoShaid += parseFloat(v.pago_a_shaid)||0; totalGanancia += parseFloat(v.ganancia_shaid)||0; });
+
+    if(formato === 'excel') {
+      const wb = XLSX.utils.book_new();
+      const headers = ['Fecha','Local','Referencia','Financiera','IMEI','Cliente','Cédula','Cuota Recibida','¿Quién la recibió?','Costo Equipo (Shaid)','Costo + $50k','Cuota q. recibió Shaid','Le pago a Shaid','Mi ganancia'];
+      const data = [headers, ...filas, ['','','','','','','','','','','','','TOTAL PAGO SHAID','TOTAL GANANCIA',
+        '','','','','','','','','','','',''  , totalPagoShaid, totalGanancia]];
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...filas,
+        ['','','','','','','','','','','','TOTAL',totalPagoShaid,totalGanancia]
+      ]);
+      XLSX.utils.book_append_sheet(wb, ws, 'Shaid');
+      XLSX.writeFile(wb, nombreArchivo + '.xlsx');
+    } else {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation:'landscape' });
+      doc.setFontSize(13); doc.text(titulo, 14, 15);
+      doc.setFontSize(9); doc.text(`Total ventas: ${filtradas.length} | Le pago a Shaid: ${fmtCOP(totalPagoShaid)} | Mi ganancia: ${fmtCOP(totalGanancia)}`, 14, 22);
+      doc.autoTable({
+        startY: 28,
+        head: [['Fecha','Local','Ref.','Financiera','Cliente','Cuota','¿Quién?','Costo Shaid','Le pago a Shaid','Mi ganancia']],
+        body: filas.map(f => [f[0],f[1],f[2],f[3],f[5],fmtCOP(f[7]),f[8],fmtCOP(f[9]),fmtCOP(f[12]),fmtCOP(f[13])]),
+        foot: [['','','','','','','','TOTAL',fmtCOP(totalPagoShaid),fmtCOP(totalGanancia)]],
+        styles: { fontSize: 7.5 },
+        headStyles: { fillColor: [180,83,9] },
+        footStyles: { fillColor: [254,243,199], textColor: [180,83,9], fontStyle: 'bold' }
+      });
+      doc.save(nombreArchivo + '.pdf');
+    }
+  } else {
+    // Reporte Oficina o Paola
+    const filas = filtradas.map(v => [
+      v.fecha||'', v.local||'', v.ref||'', v.financiera||'',
+      v.usuario_ecredit||'OFICINA', v.imei||'', v.nombre||'', v.cedula||'',
+      v.cuotaInicial||0, v.vs||0, v.cuotaSistema||0,
+      v.utilBruta||0, v.comTrab||0, v.comEnc||0, v.utilNeta||0,
+      tipo === 'paola' ? (v.pago_paola_neto||0) : 0
+    ]);
+
+    let totalUtil = 0, totalNeta = 0, totalPaola = 0;
+    filtradas.forEach(v => {
+      totalUtil += parseFloat(v.utilBruta)||0;
+      totalNeta += parseFloat(v.utilNeta)||0;
+      if(tipo === 'paola') totalPaola += parseFloat(v.pago_paola_neto)||0;
+    });
+
+    if(formato === 'excel') {
+      const headers = tipo === 'paola'
+        ? ['Fecha','Local','Referencia','Financiera','Usuario','IMEI','Cliente','Cédula','Cuota Recibida','VS','Cuota Sistema','Util. Bruta','Com. Trab.','Com. Enc.','Util. Neta','Me manda Paola']
+        : ['Fecha','Local','Referencia','Financiera','Usuario','IMEI','Cliente','Cédula','Cuota Recibida','VS','Cuota Sistema','Util. Bruta','Com. Trab.','Com. Enc.','Util. Neta'];
+      const foot = tipo === 'paola'
+        ? ['','','','','','','','','','','','TOTAL UTIL.', '', '', totalNeta, totalPaola]
+        : ['','','','','','','','','','','','TOTAL UTIL.', '', '', totalNeta];
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...filas, foot]);
+      XLSX.utils.book_append_sheet(wb, ws, titulo.substring(0,30));
+      XLSX.writeFile(wb, nombreArchivo + '.xlsx');
+    } else {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation:'landscape' });
+      doc.setFontSize(13); doc.text(titulo, 14, 15);
+      doc.setFontSize(9);
+      let resumen = `Total ventas: ${filtradas.length} | Util. Neta Total: ${fmtCOP(totalNeta)}`;
+      if(tipo === 'paola') resumen += ` | Paola me manda: ${fmtCOP(totalPaola)}`;
+      doc.text(resumen, 14, 22);
+      const colsPaola = tipo === 'paola' ? ['Fecha','Local','Ref','Financiera','Cliente','Cuota Recib.','VS','Cuota Sist.','Util. Neta','Me manda'] : ['Fecha','Local','Ref','Financiera','Cliente','Cuota Recib.','VS','Cuota Sist.','Util. Bruta','Util. Neta'];
+      const bodyPaola = tipo === 'paola'
+        ? filas.map(f => [f[0],f[1],f[2],f[3],f[6],fmtCOP(f[8]),fmtCOP(f[9]),fmtCOP(f[10]),fmtCOP(f[14]),fmtCOP(f[15])])
+        : filas.map(f => [f[0],f[1],f[2],f[3],f[6],fmtCOP(f[8]),fmtCOP(f[9]),fmtCOP(f[10]),fmtCOP(f[11]),fmtCOP(f[14])]);
+      const footRow = tipo === 'paola'
+        ? ['','','','','','','','TOTAL',fmtCOP(totalNeta),fmtCOP(totalPaola)]
+        : ['','','','','','','','TOTAL','',fmtCOP(totalNeta)];
+      const fillColor = tipo === 'paola' ? [124,58,237] : [29,78,216];
+      const footFill = tipo === 'paola' ? [253,244,255] : [239,246,255];
+      const footText = tipo === 'paola' ? [124,58,237] : [29,78,216];
+      doc.autoTable({
+        startY: 28,
+        head: [colsPaola],
+        body: bodyPaola,
+        foot: [footRow],
+        styles: { fontSize: 7.5 },
+        headStyles: { fillColor },
+        footStyles: { fillColor: footFill, textColor: footText, fontStyle: 'bold' }
+      });
+      doc.save(nombreArchivo + '.pdf');
+    }
+  }
+}
+
 function setTabIphone(tab) {
   iphoneTabActual = tab;
-  ['pendientes','completas','contado','mes'].forEach(t => {
-    const ids = { pendientes:'tab-iphone-pend', completas:'tab-iphone-comp', contado:'tab-iphone-cont', mes:'tab-iphone-mes' };
-    const colors = { pendientes:'#1a1a2e', completas:'#1a1a2e', contado:'#15803d', mes:'#be123c' };
+  ['pendientes','completas','contado'].forEach(t => {
+    const ids = { pendientes:'tab-iphone-pend', completas:'tab-iphone-comp', contado:'tab-iphone-cont' };
+    const colors = { pendientes:'#1a1a2e', completas:'#1a1a2e', contado:'#15803d' };
     const btn = document.getElementById(ids[t]);
     if(!btn) return;
     btn.style.background = t === tab ? colors[t] : 'white';
     btn.style.color = t === tab ? 'white' : colors[t];
     btn.style.borderColor = colors[t];
   });
-  // Ocultar/mostrar resumen de utilidades según pestaña
-  const resumen = document.getElementById('iphone-resumen-util');
-  if(resumen) resumen.style.display = (tab === 'completas' || tab === 'mes') ? '' : 'none';
   renderListaIphone();
 }
 
@@ -7539,91 +7506,11 @@ function renderListaIphone() {
   const lista = document.getElementById('iphone-lista');
   if(!lista) return;
   const fmt = n => '$'+Math.round(n).toLocaleString('es-CO');
-
-  // === PESTAÑA POR MES ===
-  if(iphoneTabActual === 'mes') {
-    const completadas = iphoneVentas.filter(v => v.estado === 'COMPLETA' && v.liquidado === 'SI');
-    if(completadas.length === 0) {
-      lista.innerHTML = '<div style="text-align:center;padding:30px;color:#94a3b8;">No hay liquidaciones completas de iPhone</div>';
-      return;
-    }
-    // Agrupar por mes
-    const porMes = {};
-    completadas.forEach(v => {
-      const mes = v.fecha ? v.fecha.substring(0,7) : 'Sin fecha';
-      if(!porMes[mes]) porMes[mes] = {};
-      const fin = v.financiera || 'SIN FINANCIERA';
-      if(!porMes[mes][fin]) porMes[mes][fin] = { ventas: [], totalUtil: 0, totalPago: 0 };
-      porMes[mes][fin].ventas.push(v);
-      porMes[mes][fin].totalUtil += v.utilNeta;
-      porMes[mes][fin].totalPago += v.pagoFinanciera;
-    });
-    const meses = Object.keys(porMes).sort().reverse();
-    const MESES_ES = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    lista.innerHTML = meses.map(mes => {
-      const [anio, numMes] = mes.split('-');
-      const label = mes !== 'Sin fecha' ? `${MESES_ES[parseInt(numMes)]} ${anio}` : 'Sin fecha';
-      const financieras = Object.keys(porMes[mes]).sort();
-      const totalMesUtil = financieras.reduce((s,f) => s + porMes[mes][f].totalUtil, 0);
-      const totalMesPago = financieras.reduce((s,f) => s + porMes[mes][f].totalPago, 0);
-      const totalMesVentas = financieras.reduce((s,f) => s + porMes[mes][f].ventas.length, 0);
-      return `
-        <div style="background:white;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #fce7f3;">
-            <div style="font-size:15px;font-weight:800;color:#be123c;">📅 ${label}</div>
-            <div style="text-align:right;">
-              <div style="font-size:11px;color:#64748b;">${totalMesVentas} ventas</div>
-              <div style="font-size:13px;font-weight:700;color:#16a34a;">${fmt(totalMesUtil)}</div>
-            </div>
-          </div>
-          ${financieras.map(fin => {
-            const g = porMes[mes][fin];
-            return `
-              <div style="margin-bottom:8px;padding:8px;background:#fdf2f8;border-radius:8px;border-left:3px solid #be123c;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <div style="font-size:13px;font-weight:700;color:#be123c;">🍎 ${fin}</div>
-                  <div style="font-size:12px;color:#64748b;">${g.ventas.length} venta${g.ventas.length!==1?'s':''}</div>
-                </div>
-                <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:12px;">
-                  <span>Pago financiera: <b>${fmt(g.totalPago)}</b></span>
-                  <span>Utilidad neta: <b style="color:#16a34a;">${fmt(g.totalUtil)}</b></span>
-                </div>
-                <details style="margin-top:6px;">
-                  <summary style="font-size:11px;color:#64748b;cursor:pointer;">Ver ${g.ventas.length} venta${g.ventas.length!==1?'s':''}</summary>
-                  ${g.ventas.map(v => `
-                    <div style="margin-top:4px;padding:6px;background:white;border-radius:6px;font-size:11px;">
-                      <b>${v.ref||'Sin ref'}</b> · ${v.fecha} · ${v.local}
-                      <span style="float:right;color:#16a34a;font-weight:700;">${fmt(v.utilNeta)}</span>
-                    </div>
-                  `).join('')}
-                </details>
-              </div>
-            `;
-          }).join('')}
-          <div style="text-align:right;padding-top:6px;font-size:12px;color:#64748b;">
-            Total pago financieras: <b>${fmt(totalMesPago)}</b> · Util total: <b style="color:#16a34a;">${fmt(totalMesUtil)}</b>
-          </div>
-        </div>
-      `;
-    }).join('');
-    return;
-  }
-
-  // === PESTAÑAS NORMALES ===
-  const busq = (document.getElementById('iphone-buscar')?.value||'').toLowerCase().trim();
   const filtradas = iphoneVentas.filter(v => {
-    const pasaTab = iphoneTabActual === 'pendientes' ? (v.estado === 'PENDIENTE' && v.financiera !== 'CONTADO')
-      : iphoneTabActual === 'completas' ? (v.estado === 'COMPLETA' && v.financiera !== 'CONTADO')
-      : iphoneTabActual === 'contado' ? v.financiera === 'CONTADO'
-      : false;
-    if(!pasaTab) return false;
-    if(!busq) return true;
-    return (v.ref||'').toLowerCase().includes(busq) ||
-           (v.nombre||'').toLowerCase().includes(busq) ||
-           (v.imei||'').toLowerCase().includes(busq) ||
-           (v.cedula||'').toLowerCase().includes(busq) ||
-           (v.financiera||'').toLowerCase().includes(busq) ||
-           (v.local||'').toLowerCase().includes(busq);
+    if(iphoneTabActual === 'pendientes') return v.estado === 'PENDIENTE' && v.financiera !== 'CONTADO';
+    if(iphoneTabActual === 'completas') return v.estado === 'COMPLETA' && v.financiera !== 'CONTADO';
+    if(iphoneTabActual === 'contado') return v.financiera === 'CONTADO';
+    return false;
   });
   if(filtradas.length === 0) {
     lista.innerHTML = `<div style="text-align:center;padding:30px;color:#94a3b8;">No hay ventas ${iphoneTabActual === 'pendientes' ? 'de crédito pendientes' : iphoneTabActual === 'completas' ? 'completas' : 'de contado'}</div>`;
@@ -7652,7 +7539,6 @@ function renderListaIphone() {
             <div style="display:flex;gap:6px;">
               <button onclick="abrirCompletarIphone(${v.idx})" style="padding:6px 12px;background:#64748b;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">✏️ Editar</button>
               ${v.liquidado!=='SI' && v.financiera!=='CONTADO' ? `<button onclick="abrirRegistrarPago(${v.idx})" style="padding:6px 12px;background:#0891b2;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">💰 Registrar pago</button>` : ''}
-              ${v.liquidado==='SI' ? `<button onclick="revertirPagoIphone(${v.idx})" style="padding:6px 12px;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">↩️ Revertir</button>` : ''}
             </div>
           </div>
         </div>` : ''}
@@ -7711,13 +7597,52 @@ function abrirCompletarIphone(idx) {
   const porcEl = document.getElementById('ci-porc-encargada');
   if(porcEl) porcEl.value = v.porcEnc || '';
 
+  // Restaurar usuario E-CREDIT si aplica
+  const usuarioECreditEl = document.getElementById('ci-usuario-ecredit');
+  if(usuarioECreditEl) usuarioECreditEl.value = v.usuario_ecredit || 'OFICINA';
+
+  // Mostrar toggle Shaid solo si el local es "Ruta"
+  const esRuta = (v.local||'').toUpperCase() === 'RUTA';
+  const toggleShaid = document.getElementById('ci-sec-toggle-shaid');
+  if(toggleShaid) toggleShaid.style.display = esRuta ? '' : 'none';
+
+  // Restaurar estado del checkbox Shaid
+  const esShaidGuardado = v.punto_venta === 'SHAID';
+  const chkShaid = document.getElementById('ci-es-shaid');
+  if(chkShaid) chkShaid.checked = esShaidGuardado && esRuta;
+  const shaidLbl = document.getElementById('ci-es-shaid-label');
+  if(shaidLbl) { shaidLbl.textContent = (esShaidGuardado && esRuta) ? 'Sí' : 'No'; shaidLbl.style.color = (esShaidGuardado && esRuta) ? '#b45309' : '#64748b'; }
+  const secShaid = document.getElementById('ci-sec-shaid');
+  if(secShaid) secShaid.style.display = (esShaidGuardado && esRuta) ? 'block' : 'none';
+
+  // Restaurar datos Shaid si aplica
+  const shaidQuienEl = document.getElementById('ci-shaid-quien-cuota');
+  if(shaidQuienEl) shaidQuienEl.value = v.shaid_quien_cuota || 'YO';
+  const shaidCostoEl = document.getElementById('ci-shaid-costo');
+  if(shaidCostoEl) shaidCostoEl.value = v.shaid_costo ? '$'+Math.round(v.shaid_costo).toLocaleString('es-CO') : '';
+
   onChangeTipoIphone();
   calcularUtilidad();
   irA('completar-iphone');
 }
 
+function onChangePuntoVentaIphone() {
+  const checked = document.getElementById('ci-es-shaid')?.checked || false;
+  const pv = checked ? 'SHAID' : 'OFICINA';
+  const label = document.getElementById('ci-es-shaid-label');
+  if(label) label.textContent = checked ? 'Sí' : 'No';
+  if(label) label.style.color = checked ? '#b45309' : '#64748b';
+  const secShaid = document.getElementById('ci-sec-shaid');
+  if(secShaid) secShaid.style.display = checked ? 'block' : 'none';
+  if(iphoneVentaSeleccionada) iphoneVentaSeleccionada.punto_venta = pv;
+}
+
 function onChangeTipoIphone() {
-  // Ya no hay campos que mostrar/ocultar - siempre se ingresa el costo
+  // Mostrar selector de usuario E-CREDIT si aplica
+  const v = iphoneVentaSeleccionada;
+  const esECredit = v && v.financiera === 'E-CREDIT';
+  const secUsuario = document.getElementById('ci-sec-usuario-ecredit');
+  if(secUsuario) secUsuario.style.display = esECredit ? '' : 'none';
   calcularUtilidad();
 }
 
@@ -7727,6 +7652,24 @@ function calcularUtilidad() {
 
   const fmt = n => '$'+Math.round(n).toLocaleString('es-CO');
   const esContado = v.financiera === 'CONTADO';
+  const esECredit = v.financiera === 'E-CREDIT';
+  const usuarioECredit = document.getElementById('ci-usuario-ecredit')?.value || 'OFICINA';
+  const esPaola = esECredit && usuarioECredit === 'PAOLA';
+  const esShaid = (v.punto_venta === 'SHAID');
+
+  // Mostrar/ocultar selector usuario E-CREDIT
+  const secUsuario = document.getElementById('ci-sec-usuario-ecredit');
+  if(secUsuario) secUsuario.style.display = esECredit ? '' : 'none';
+
+  // Mostrar/ocultar sección Shaid
+  const secShaid = document.getElementById('ci-sec-shaid');
+  if(secShaid) secShaid.style.display = esShaid ? 'block' : 'none';
+
+  // Mostrar/ocultar fila detalle Paola
+  const rowPaola = document.getElementById('ci-row-pago-paola');
+  const rowMovisim = document.querySelector('#ci-r-pago-movisim')?.closest('div[style*="justify-content"]');
+  const rowShaid = document.getElementById('ci-row-shaid');
+
   const costo = getNumero('ci-costo');
   const comTrab = getNumero('ci-comision-trabajadora');
   const porcEnc = parseFloat(document.getElementById('ci-porc-encargada')?.value)||0;
@@ -7765,6 +7708,66 @@ function calcularUtilidad() {
 
   if(!vs) { document.getElementById('ci-resultados').style.display = 'none'; return; }
 
+  if(esPaola) {
+    // === USUARIO PAOLA ===
+    // Lo que le pagan a Paola = VS − Cuota sistema
+    const pagoPaolaBruto = vs - cuotaSistema;
+    // 4×1000 sobre (pagoPaolaBruto − $140.000)
+    const cuatroXMil = Math.round((pagoPaolaBruto - 140000) * 0.004);
+    // Lo que me manda Paola = pagoPaolaBruto − $140.000 − 4×1000
+    const pagoPaolaNeto = pagoPaolaBruto - 140000 - cuatroXMil;
+    // Ganancia = cuota recibida (la que se digitó al registrar) + lo que me manda Paola − costo
+    const utilBruta = cuotaReal + pagoPaolaNeto - costo;
+    const comEnc = (utilBruta - comTrab) * (porcEnc / 100);
+    const utilNeta = utilBruta - comTrab - comEnc;
+
+    // Mostrar fila Paola, ocultar fila MOVISIM
+    if(rowPaola) rowPaola.style.display = 'flex';
+    if(rowMovisim) rowMovisim.style.display = 'none';
+
+    // Poblar desglose Paola
+    document.getElementById('ci-r-pago-paola-bruto').textContent = fmt(pagoPaolaBruto);
+    document.getElementById('ci-r-4x1000').textContent = '−' + fmt(cuatroXMil);
+    document.getElementById('ci-r-pago-paola-neto').textContent = fmt(pagoPaolaNeto);
+
+    // Mostrar resultados
+    document.getElementById('ci-resultados').style.display = 'block';
+    document.getElementById('ci-r-cuota-recibida').textContent = fmt(cuotaReal);
+    document.getElementById('ci-r-pago-movisim').textContent = fmt(pagoPaolaNeto);
+    document.getElementById('ci-r-util-bruta').textContent = fmt(utilBruta);
+    document.getElementById('ci-r-com-trab').textContent = fmt(comTrab);
+    document.getElementById('ci-r-com-enc').textContent = fmt(comEnc);
+    document.getElementById('ci-r-util-neta').textContent = fmt(utilNeta);
+
+    // Shaid sobre Paola
+    if(rowShaid) {
+      if(esShaid) {
+        const shaidCosto = getNumero('ci-shaid-costo');
+        const quienCuota = document.getElementById('ci-shaid-quien-cuota')?.value || 'YO';
+        const cuotaShaidRecibio = quienCuota === 'SHAID' ? cuotaReal : 0;
+        const pagoAShaid = shaidCosto + 50000 - cuotaShaidRecibio;
+        const gananciaShaid = utilNeta - pagoAShaid;
+        rowShaid.style.display = 'flex';
+        document.getElementById('ci-r-shaid-costo').textContent = fmt(shaidCosto);
+        document.getElementById('ci-r-shaid-cuota-desc').textContent = cuotaShaidRecibio > 0 ? fmt(cuotaShaidRecibio) : '$0';
+        document.getElementById('ci-r-shaid-pago').textContent = fmt(pagoAShaid);
+        document.getElementById('ci-r-shaid-ganancia').textContent = fmt(gananciaShaid);
+        iphoneVentaSeleccionada._calc = { cuotaReal, pagoPaolaBruto, cuatroXMil, pagoPaolaNeto, utilBruta, comEnc, utilNeta, shaidCosto, pagoAShaid, gananciaShaid };
+      } else {
+        rowShaid.style.display = 'none';
+        iphoneVentaSeleccionada._calc = { cuotaReal, pagoPaolaBruto, cuatroXMil, pagoPaolaNeto, utilBruta, comEnc, utilNeta };
+      }
+    } else {
+      iphoneVentaSeleccionada._calc = { cuotaReal, pagoPaolaBruto, cuatroXMil, pagoPaolaNeto, utilBruta, comEnc, utilNeta };
+    }
+    return;
+  }
+
+  // === USUARIO OFICINA / otras financieras ===
+  // Ocultar fila Paola, mostrar fila MOVISIM
+  if(rowPaola) rowPaola.style.display = 'none';
+  if(rowMovisim) rowMovisim.style.display = '';
+
   // Calcular VS efectivo para OME-CREDIT
   const vsEfectivo = financiera === 'OME-CREDIT' ? vs * 0.9 : vs;
   const descuentoMovisim = financiera === 'OME-CREDIT' ? 300000 : 250000;
@@ -7773,13 +7776,10 @@ function calcularUtilidad() {
   const pagoFinanciera = vsEfectivo - cuotaSistema;
 
   // Pago neto que recibes de MOVISIM
-  // iPhone mío: financiera paga a MOVISIM, MOVISIM descuenta $250k y te paga el resto
-  // iPhone oficina: financiera paga a MOVISIM, MOVISIM descuenta su costo + $250k y te paga el resto
   let pagoNetoMovisim;
   if(tipo === 'MIO') {
     pagoNetoMovisim = pagoFinanciera - descuentoMovisim;
   } else {
-    // Oficina: MOVISIM descuenta su costo y los $250k
     pagoNetoMovisim = pagoFinanciera - costo - descuentoMovisim;
   }
 
@@ -7788,7 +7788,6 @@ function calcularUtilidad() {
   if(tipo === 'MIO') {
     utilBruta = cuotaReal + pagoNetoMovisim - costo;
   } else {
-    // Oficina: no pagas el costo, la utilidad es cuota + lo que te paga MOVISIM
     utilBruta = cuotaReal + pagoNetoMovisim;
   }
 
@@ -7804,8 +7803,27 @@ function calcularUtilidad() {
   document.getElementById('ci-r-com-enc').textContent = fmt(comEnc);
   document.getElementById('ci-r-util-neta').textContent = fmt(utilNeta);
 
-  // Guardar en ventaSeleccionada para usar al guardar
-  iphoneVentaSeleccionada._calc = { vsEfectivo, cuotaReal, pagoNetoMovisim, utilBruta, comEnc, utilNeta };
+  // Bloque Shaid (oficina/otras financieras)
+  if(rowShaid) {
+    if(esShaid) {
+      const shaidCosto = getNumero('ci-shaid-costo');
+      const quienCuota = document.getElementById('ci-shaid-quien-cuota')?.value || 'YO';
+      const cuotaShaidRecibio = quienCuota === 'SHAID' ? cuotaReal : 0;
+      const pagoAShaid = shaidCosto + 50000 - cuotaShaidRecibio;
+      const gananciaShaid = utilNeta - pagoAShaid;
+      rowShaid.style.display = 'flex';
+      document.getElementById('ci-r-shaid-costo').textContent = fmt(shaidCosto);
+      document.getElementById('ci-r-shaid-cuota-desc').textContent = cuotaShaidRecibio > 0 ? fmt(cuotaShaidRecibio) : '$0';
+      document.getElementById('ci-r-shaid-pago').textContent = fmt(pagoAShaid);
+      document.getElementById('ci-r-shaid-ganancia').textContent = fmt(gananciaShaid);
+      iphoneVentaSeleccionada._calc = { vsEfectivo, cuotaReal, pagoNetoMovisim, utilBruta, comEnc, utilNeta, shaidCosto, pagoAShaid, gananciaShaid };
+    } else {
+      rowShaid.style.display = 'none';
+      iphoneVentaSeleccionada._calc = { vsEfectivo, cuotaReal, pagoNetoMovisim, utilBruta, comEnc, utilNeta };
+    }
+  } else {
+    iphoneVentaSeleccionada._calc = { vsEfectivo, cuotaReal, pagoNetoMovisim, utilBruta, comEnc, utilNeta };
+  }
 }
 
 async function guardarCompletarIphone() {
@@ -7827,6 +7845,10 @@ async function guardarCompletarIphone() {
   const getN = id => getNumero(id);
   const c = v._calc;
   const esContado = v.financiera === 'CONTADO';
+  const esECredit = v.financiera === 'E-CREDIT';
+  const usuarioECredit = document.getElementById('ci-usuario-ecredit')?.value || 'OFICINA';
+  const puntoVenta = document.getElementById('ci-punto-venta')?.value || 'OFICINA';
+  const esShaid = puntoVenta === 'SHAID';
 
   try {
     await fbUpdate('ventas_iphone', v.id, {
@@ -7841,6 +7863,13 @@ async function guardarCompletarIphone() {
       utilidad_bruta: Math.round(c.utilBruta),
       comision_encargada: Math.round(c.comEnc),
       utilidad_neta: Math.round(c.utilNeta),
+      punto_venta: puntoVenta,
+      usuario_ecredit: esECredit ? usuarioECredit : '',
+      shaid_quien_cuota: esShaid ? (document.getElementById('ci-shaid-quien-cuota')?.value||'YO') : '',
+      shaid_costo: esShaid ? getN('ci-shaid-costo') : 0,
+      pago_a_shaid: esShaid ? Math.round(c.pagoAShaid||0) : 0,
+      ganancia_shaid: esShaid ? Math.round(c.gananciaShaid||0) : 0,
+      pago_paola_neto: (esECredit && usuarioECredit==='PAOLA') ? Math.round(c.pagoPaolaNeto||0) : 0,
       estado: 'COMPLETA'
     });
 
@@ -7911,23 +7940,6 @@ async function guardarPagoIphone(idx) {
   }
 }
 
-async function revertirPagoIphone(idx) {
-  const v = iphoneVentas[idx];
-  if(!v) return;
-  const fmt = n => '$'+Math.round(n).toLocaleString('es-CO');
-  if(!confirm(`¿Revertir el pago de ${fmt(v.pagoFinanciera)} registrado para "${v.ref}"?\n\nEsto marcará la venta como pendiente de liquidar.`)) return;
-  try {
-    await fbUpdate('ventas_iphone', v.id, {
-      liquidado: 'NO',
-      pago_financiera: 0
-    });
-    await cargarVentasIphone();
-    mostrarToastVerde('↩️ Pago revertido — venta marcada como pendiente');
-  } catch(e) {
-    alert('❌ Error al revertir: ' + e.message);
-  }
-}
-
 async function cargarLiquidaciones() {
   // Caché de 2 minutos
   const ahora = Date.now();
@@ -7984,13 +7996,10 @@ async function cargarLiquidaciones() {
 
 function tabLiquidaciones(tab) {
   liqTabActual = tab;
-  ['pendientes','completadas','mes'].forEach(t => {
-    const btn = document.getElementById('liq-tab-'+t.substring(0,4));
-    if(!btn) return;
-    const activo = t === tab;
-    btn.style.background = activo ? '#d97706' : 'white';
-    btn.style.color      = activo ? 'white'   : '#d97706';
-  });
+  document.getElementById('liq-tab-pend').style.background = tab==='pendientes' ? '#d97706' : 'white';
+  document.getElementById('liq-tab-pend').style.color = tab==='pendientes' ? 'white' : '#d97706';
+  document.getElementById('liq-tab-comp').style.background = tab==='completadas' ? '#d97706' : 'white';
+  document.getElementById('liq-tab-comp').style.color = tab==='completadas' ? 'white' : '#d97706';
   renderLiquidaciones();
 }
 
@@ -8026,12 +8035,13 @@ function renderLiquidaciones() {
         </div>
       </div>
     `}).join('');
-  } else if(liqTabActual === 'completadas') {
+  } else {
     if(!liqCompletadas.length) {
       lista.innerHTML = '<div style="text-align:center;padding:30px;color:#64748b;font-weight:700;">No hay liquidaciones completadas aún</div>';
       return;
     }
     lista.innerHTML = liqCompletadas.map((v,i) => {
+      // Convertir fecha si viene como número de Excel
       let fechaStr = v.fecha || '';
       if(typeof v.fecha === 'number') {
         const d = new Date(Math.round((v.fecha - 25569) * 86400 * 1000));
@@ -8054,61 +8064,6 @@ function renderLiquidaciones() {
         </div>
       </div>
     `}).join('');
-  } else if(liqTabActual === 'mes') {
-    // POR MES — agrupar completadas por mes
-    if(!liqCompletadas.length) {
-      lista.innerHTML = '<div style="text-align:center;padding:30px;color:#64748b;font-weight:700;">No hay liquidaciones completadas aún</div>';
-      return;
-    }
-    const colorTipo2 = {ET_CLARO:'#0369a1',PAYJOY:'#5b21b6',ADDI:'#16a34a',ET_OFICINA:'#d97706',ALO_CREDIT:'#b45309'};
-    const nombreMesLiq = m => {
-      const [y,mo] = m.split('-');
-      const n = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-      return `${n[parseInt(mo)]} ${y}`;
-    };
-    // Agrupar por mes
-    const porMes = {};
-    liqCompletadas.forEach(v => {
-      let fecha = v.fecha || v.fechaAct || '';
-      if(typeof fecha === 'number') {
-        const d = new Date(Math.round((fecha - 25569)*86400*1000));
-        d.setMinutes(d.getMinutes()+d.getTimezoneOffset());
-        fecha = d.toISOString().substring(0,10);
-      }
-      const mes = (fecha||'').substring(0,7) || 'Sin fecha';
-      if(!porMes[mes]) porMes[mes] = [];
-      porMes[mes].push(v);
-    });
-    const mesesOrden = Object.keys(porMes).sort().reverse();
-    let html = '';
-    mesesOrden.forEach(mes => {
-      const items = porMes[mes];
-      // Agrupar por financiera dentro del mes
-      const porFin = {};
-      items.forEach(v => {
-        const fin = v.tipo || 'OTRA';
-        if(!porFin[fin]) porFin[fin] = {count:0, total:0};
-        porFin[fin].count++;
-        porFin[fin].total += parseFloat(v.pagoFinanciera)||0;
-      });
-      const totalMes = items.reduce((s,v) => s+(parseFloat(v.pagoFinanciera)||0), 0);
-      html += `<div style="background:white;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <div style="font-weight:800;font-size:15px;color:#b45309;">📅 ${mes==='Sin fecha'?'Sin fecha':nombreMesLiq(mes)}</div>
-          <div style="font-size:13px;font-weight:700;color:#16a34a;">${items.length} liq · $${Math.round(totalMes).toLocaleString('es-CO')}</div>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          ${Object.entries(porFin).sort((a,b)=>b[1].count-a[1].count).map(([fin,info]) => `
-            <div style="background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;flex:1;min-width:120px;">
-              <div style="font-size:11px;font-weight:800;color:${colorTipo2[fin]||'#b45309'};">${fin.replace('_',' ')}</div>
-              <div style="font-size:16px;font-weight:800;color:#1e293b;">${info.count}</div>
-              <div style="font-size:11px;color:#64748b;">$${Math.round(info.total).toLocaleString('es-CO')}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>`;
-    });
-    lista.innerHTML = html;
   }
 }
 
@@ -8372,13 +8327,12 @@ let repHasta = null;
 
 function mostrarSeccionReporte(seccion) {
   const btns = {
-    ventas:      { id:'rep-btn-ventas',   color:'#1d4ed8' },
-    rentabilidad:{ id:'rep-btn-rent',     color:'#15803d' },
-    inventario:  { id:'rep-btn-inv',      color:'#d97706' },
-    proveedores: { id:'rep-btn-prov',     color:'#7c3aed' },
-    proyeccion:  { id:'rep-btn-proy',     color:'#0891b2' },
-    flujo:       { id:'rep-btn-flujo',    color:'#0f766e' },
-    mensual:     { id:'rep-btn-mensual',  color:'#be123c' }
+    ventas:      { id:'rep-btn-ventas', color:'#1d4ed8' },
+    rentabilidad:{ id:'rep-btn-rent',   color:'#15803d' },
+    inventario:  { id:'rep-btn-inv',    color:'#d97706' },
+    proveedores: { id:'rep-btn-prov',   color:'#7c3aed' },
+    proyeccion:  { id:'rep-btn-proy',   color:'#0891b2' },
+    flujo:       { id:'rep-btn-flujo',  color:'#0f766e' }
   };
   Object.entries(btns).forEach(([s,b]) => {
     const btn = document.getElementById(b.id);
@@ -8387,7 +8341,7 @@ function mostrarSeccionReporte(seccion) {
     btn.style.color      = s===seccion ? 'white' : b.color;
     btn.style.borderColor = b.color;
   });
-  ['ventas','rentabilidad','inventario','proveedores','proyeccion','flujo','mensual'].forEach(s => {
+  ['ventas','rentabilidad','inventario','proveedores','proyeccion','flujo'].forEach(s => {
     const el = document.getElementById('rep-bloque-'+s);
     if(el) el.style.display = s===seccion ? 'block' : 'none';
   });
@@ -8409,10 +8363,6 @@ function mostrarSeccionReporte(seccion) {
     if(filtroPeriodo) filtroPeriodo.style.display = 'block';
     if(filtroSemana)  filtroSemana.style.display  = 'none';
     cargarFlujoCaja();
-  } else if(seccion === 'mensual') {
-    if(filtroPeriodo) filtroPeriodo.style.display = 'none';
-    if(filtroSemana)  filtroSemana.style.display  = 'none';
-    cargarReporteMensual();
   } else {
     if(filtroPeriodo) filtroPeriodo.style.display = 'block';
     if(filtroSemana)  filtroSemana.style.display  = 'none';
@@ -9958,697 +9908,6 @@ async function buscarPorImei() {
     document.getElementById('loc-loading').style.display = 'none';
     document.getElementById('loc-resultado').innerHTML = `<div style="color:#dc2626;padding:16px;">❌ Error: ${e.message}</div>`;
   }
-}
-
-// menActTab se mantiene por compatibilidad pero ya no se usa con botones
-function menActTab(tipo) { cargarActividadLocal(); }
-
-function menTab(tab) {
-  document.getElementById('men-bloque-resumen').style.display  = tab==='resumen'   ? 'block' : 'none';
-  document.getElementById('men-bloque-actividad').style.display = tab==='actividad' ? 'block' : 'none';
-  document.getElementById('men-tab-resumen').style.background   = tab==='resumen'   ? '#be123c' : 'white';
-  document.getElementById('men-tab-resumen').style.color        = tab==='resumen'   ? 'white'   : '#be123c';
-  document.getElementById('men-tab-actividad').style.background = tab==='actividad' ? '#be123c' : 'white';
-  document.getElementById('men-tab-actividad').style.color      = tab==='actividad' ? 'white'   : '#be123c';
-  if(tab==='actividad') cargarActividadLocal();
-}
-
-async function cargarActividadLocal() {
-  const contenido = document.getElementById('men-act-contenido');
-  const selMes   = document.getElementById('men-act-mes');
-  const selLocal = document.getElementById('men-act-local');
-  if(!selMes || !contenido) return;
-
-  contenido.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">⏳ Cargando...</div>';
-
-  try {
-    // Cargar ambas colecciones en paralelo
-    const [regCreditos, regIphone] = await Promise.all([
-      fbGetAll('ventas_creditos'),
-      fbGetAll('ventas_iphone')
-    ]);
-
-    // Poblar selector de mes (unión de ambas colecciones)
-    selMes.innerHTML = '';
-    const mesesSet = new Set();
-    [...regCreditos, ...regIphone].forEach(d => { if(d.fecha) mesesSet.add(d.fecha.substring(0,7)); });
-    const MESES_ES = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-    [...mesesSet].sort().reverse().forEach(m => {
-      const [y,mo] = m.split('-');
-      const opt = document.createElement('option');
-      opt.value = m; opt.textContent = `${MESES_ES[parseInt(mo)]} ${y}`;
-      selMes.appendChild(opt);
-    });
-
-    // Poblar selector de local (unión)
-    selLocal.innerHTML = '<option value="">Todos los locales</option>';
-    const localesSet = new Set();
-    [...regCreditos, ...regIphone].forEach(d => { if(d.local) localesSet.add(d.local); });
-    [...localesSet].sort().forEach(l => {
-      const opt = document.createElement('option');
-      opt.value = l; opt.textContent = l;
-      selLocal.appendChild(opt);
-    });
-
-    const mesActual = selMes.value;
-    const localFiltro = selLocal.value;
-    if(!mesActual) { contenido.innerHTML = ''; return; }
-
-    // Filtrar por mes
-    const credMes = regCreditos.filter(d => d.fecha && d.fecha.startsWith(mesActual));
-    const iphMes  = regIphone.filter(d => d.fecha && d.fecha.startsWith(mesActual));
-
-    // Determinar locales a mostrar (unión de ambas)
-    const localesCred = new Set(credMes.map(d => d.local).filter(Boolean));
-    const localesIph  = new Set(iphMes.map(d => d.local).filter(Boolean));
-    const todosLocales = localFiltro
-      ? [localFiltro]
-      : [...new Set([...localesCred, ...localesIph])].sort();
-
-    // Calcular días del mes
-    const [y, mo] = mesActual.split('-').map(Number);
-    const diasEnMes = new Date(y, mo, 0).getDate();
-    const hoy = new Date().toISOString().substring(0,10);
-
-    // Agrupar por local → fecha → count  para cada colección
-    const conteoCred = {};
-    credMes.forEach(d => {
-      if(!d.local || !d.fecha) return;
-      if(!conteoCred[d.local]) conteoCred[d.local] = {};
-      conteoCred[d.local][d.fecha] = (conteoCred[d.local][d.fecha]||0) + 1;
-    });
-    const conteoIph = {};
-    iphMes.forEach(d => {
-      if(!d.local || !d.fecha) return;
-      if(!conteoIph[d.local]) conteoIph[d.local] = {};
-      conteoIph[d.local][d.fecha] = (conteoIph[d.local][d.fecha]||0) + 1;
-    });
-
-    // Helper para color de una celda
-    const celdaColor = (cnt, tipo) => {
-      if(tipo === 'cred') {
-        if(cnt === 0) return { bg:'#fee2e2', color:'#dc2626' };
-        if(cnt >= 3)  return { bg:'#dcfce7', color:'#15803d' };
-        if(cnt >= 2)  return { bg:'#bfdbfe', color:'#1d4ed8' };
-        return { bg:'#dbeafe', color:'#1d4ed8' };
-      } else {
-        if(cnt === 0) return { bg:'#f3f4f6', color:'#9ca3af' };
-        if(cnt >= 3)  return { bg:'#ddd6fe', color:'#4338ca' };
-        if(cnt >= 2)  return { bg:'#e9d5ff', color:'#7c3aed' };
-        return { bg:'#ede9fe', color:'#4338ca' };
-      }
-    };
-
-    let html = '';
-    todosLocales.forEach(local => {
-      const datosCred = conteoCred[local] || {};
-      const datosIph  = conteoIph[local]  || {};
-
-      let diasSinAmbos = 0, diasConCred = 0, diasConIph = 0;
-      let totalCred = 0, totalIph = 0;
-      let secuencia = '';
-
-      for(let dia = 1; dia <= diasEnMes; dia++) {
-        const fechaDia = `${mesActual}-${String(dia).padStart(2,'0')}`;
-        if(fechaDia > hoy) break;
-        const cCred = datosCred[fechaDia] || 0;
-        const cIph  = datosIph[fechaDia]  || 0;
-        totalCred += cCred;
-        totalIph  += cIph;
-        if(cCred === 0 && cIph === 0) diasSinAmbos++;
-        if(cCred > 0) diasConCred++;
-        if(cIph  > 0) diasConIph++;
-
-        const colC = celdaColor(cCred, 'cred');
-        const colI = celdaColor(cIph,  'iph');
-        secuencia += `
-          <div style="display:inline-flex;flex-direction:column;align-items:center;margin:2px;min-width:32px;">
-            <div title="📱 Créditos: ${cCred}" style="background:${colC.bg};color:${colC.color};border-radius:5px 5px 1px 1px;width:30px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">${cCred}</div>
-            <div title="🍎 iPhone: ${cIph}" style="background:${colI.bg};color:${colI.color};border-radius:1px 1px 5px 5px;width:30px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">${cIph}</div>
-            <div style="font-size:9px;color:#94a3b8;margin-top:1px;">${dia}</div>
-          </div>`;
-      }
-
-      const diasVistosTotal = diasConCred + (diasSinAmbos > 0 ? diasSinAmbos : 0);
-      const diasVistos = Object.keys({...datosCred,...datosIph}).filter(f => f.startsWith(mesActual) && f <= hoy).length + diasSinAmbos;
-      // días transcurridos
-      let diasTranscurridos = 0;
-      for(let d=1;d<=diasEnMes;d++){const f=`${mesActual}-${String(d).padStart(2,'0')}`;if(f<=hoy)diasTranscurridos++;}
-      const pctSinCred = diasTranscurridos > 0 ? Math.round((diasTranscurridos - diasConCred) / diasTranscurridos * 100) : 0;
-      const alertColor = pctSinCred >= 50 ? '#dc2626' : pctSinCred >= 30 ? '#d97706' : '#15803d';
-
-      html += `
-        <div style="background:white;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <div style="font-weight:800;font-size:15px;color:#1e293b;">📍 ${local}</div>
-            <div style="font-size:12px;font-weight:700;color:${alertColor};">${diasTranscurridos - diasConCred} días sin crédito (${pctSinCred}%)</div>
-          </div>
-          <div style="display:flex;gap:10px;margin-bottom:10px;font-size:12px;flex-wrap:wrap;">
-            <span style="color:#1d4ed8;">📱 Créditos: <b>${totalCred}</b> (${diasConCred} días)</span>
-            <span style="color:#4338ca;">🍎 iPhone: <b>${totalIph}</b> (${diasConIph} días)</span>
-            <span>📊 Prom cred/día activo: <b>${diasConCred>0?(totalCred/diasConCred).toFixed(1):0}</b></span>
-          </div>
-          <div style="overflow-x:auto;padding:4px 0;">
-            <div style="display:flex;flex-wrap:wrap;gap:0;">${secuencia}</div>
-          </div>
-          <div style="display:flex;gap:6px;margin-top:8px;font-size:10px;flex-wrap:wrap;">
-            <span style="background:#dbeafe;color:#1d4ed8;border-radius:4px;padding:2px 6px;font-weight:700;">📱 Fila superior = Créditos</span>
-            <span style="background:#ede9fe;color:#4338ca;border-radius:4px;padding:2px 6px;font-weight:700;">🍎 Fila inferior = iPhone</span>
-            <span style="background:#fee2e2;color:#dc2626;border-radius:4px;padding:2px 6px;font-weight:700;">Rojo = 0 créditos</span>
-            <span style="background:#f3f4f6;color:#9ca3af;border-radius:4px;padding:2px 6px;font-weight:700;">Gris = 0 iPhone</span>
-          </div>
-        </div>`;
-    });
-
-    contenido.innerHTML = html || '<div style="text-align:center;color:#64748b;padding:20px;">Sin datos para este mes</div>';
-  } catch(e) {
-    contenido.innerHTML = `<div style="color:#dc2626;padding:16px;">❌ Error: ${e.message}</div>`;
-  }
-}
-
-async function cargarReporteMensual() {
-  const loading = document.getElementById('rep-mensual-loading');
-  const contenido = document.getElementById('rep-mensual-contenido');
-  loading.style.display = 'block';
-  contenido.innerHTML = '';
-  try {
-    const [creditos, contado, accesorios, iphone, liquidaciones] = await Promise.all([
-      fbGetAll('ventas_creditos'),
-      fbGetAll('ventas_contado'),
-      fbGetAll('ventas_accesorios'),
-      fbGetAll('ventas_iphone'),
-      fbGetAll('liquidaciones')
-    ]);
-
-    // Agrupar por mes YYYY-MM
-    const meses = {};
-    const addMes = (fecha, tipo, utilidad, cuota_neta, precio) => {
-      if(!fecha) return;
-      const m = fecha.substring(0,7);
-      if(!meses[m]) meses[m] = {cred:0,cont:0,acc:0,iph:0,util_cred:0,util_cont:0,util_acc:0,util_iph:0,liq_total:0};
-      if(tipo==='cred') { meses[m].cred++; meses[m].util_cred += utilidad||0; }
-      if(tipo==='cont') { meses[m].cont++; meses[m].util_cont += precio||0; }
-      if(tipo==='acc')  { meses[m].acc++;  meses[m].util_acc  += utilidad||0; meses[m].total_acc = (meses[m].total_acc||0) + (precio||0); }
-      if(tipo==='iph')  { meses[m].iph++;  meses[m].util_iph  += utilidad||0; }
-    };
-
-    creditos.forEach(d => addMes(d.fecha,'cred', parseFloat(d.utilidad)||0, parseFloat(d.cuota_neta)||0, 0));
-    contado.forEach(d => addMes(d.fecha,'cont', 0, 0, (parseFloat(d.precio)||0) - (parseFloat(d.costo)||0)));
-    accesorios.forEach(d => addMes(d.fecha,'acc', parseFloat(d.utilidad)||(parseFloat(d.total||d.precio)||0 - parseFloat(d.costo||0)), parseFloat(d.total||d.precio)||0, parseFloat(d.total||d.precio)||0));
-    iphone.forEach(d => addMes(d.fecha,'iph', parseFloat(d.utilidad_neta||d.utilidad)||0, 0, 0));
-
-    // Liquidaciones agrupadas por mes y financiera
-    const liqMes = {};
-    liquidaciones.forEach(d => {
-      if(!d.fecha) return;
-      const m = d.fecha.substring(0,7);
-      const fin = d.financiera || d.tipo || 'OTRA';
-      if(!liqMes[m]) liqMes[m] = {};
-      if(!liqMes[m][fin]) liqMes[m][fin] = {count:0, total:0};
-      liqMes[m][fin].count++;
-      liqMes[m][fin].total += parseFloat(d.utilidad||d.pago_financiera||0);
-    });
-
-    const todosMeses = [...new Set([...Object.keys(meses), ...Object.keys(liqMes)])].sort().reverse();
-
-    if(!todosMeses.length) {
-      contenido.innerHTML = '<div style="text-align:center;color:#64748b;padding:30px;">No hay datos</div>';
-      loading.style.display = 'none';
-      return;
-    }
-
-    const fmt = n => '$'+Math.round(n).toLocaleString('es-CO');
-    const nombreMes = m => {
-      const [y,mo] = m.split('-');
-      const nombres = ['','Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-      return `${nombres[parseInt(mo)]} ${y}`;
-    };
-
-    let html = '';
-    todosMeses.forEach(m => {
-      const d = meses[m] || {cred:0,cont:0,acc:0,iph:0,util_cred:0,util_cont:0,util_acc:0,util_iph:0};
-      const totalVentas = d.cred + d.cont + d.acc + d.iph;
-      const utilTotal = d.util_cred + d.util_cont + d.util_acc + d.util_iph;
-
-      html += `<div style="background:white;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <div style="font-weight:800;font-size:16px;color:#be123c;">📅 ${nombreMes(m)}</div>
-          <div style="font-size:13px;font-weight:700;color:#15803d;">${fmt(utilTotal)} util.</div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-          <div style="background:#eff6ff;border-radius:10px;padding:10px;text-align:center;">
-            <div style="font-size:11px;color:#1d4ed8;font-weight:700;">CRÉDITO</div>
-            <div style="font-size:18px;font-weight:800;color:#1d4ed8;">${d.cred}</div>
-            <div style="font-size:11px;color:#64748b;">${fmt(d.util_cred)}</div>
-          </div>
-          <div style="background:#f0fdf4;border-radius:10px;padding:10px;text-align:center;">
-            <div style="font-size:11px;color:#15803d;font-weight:700;">CONTADO</div>
-            <div style="font-size:18px;font-weight:800;color:#15803d;">${d.cont}</div>
-            <div style="font-size:11px;color:#64748b;">${fmt(d.util_cont)}</div>
-          </div>
-          <div style="background:#fefce8;border-radius:10px;padding:10px;text-align:center;">
-            <div style="font-size:11px;color:#a16207;font-weight:700;">ACCESORIOS</div>
-            <div style="font-size:18px;font-weight:800;color:#a16207;">${d.acc}</div>
-            <div style="font-size:11px;color:#64748b;">${fmt(d.util_acc)}</div>
-          </div>
-          <div style="background:#f5f3ff;border-radius:10px;padding:10px;text-align:center;">
-            <div style="font-size:11px;color:#4338ca;font-weight:700;">iPHONE</div>
-            <div style="font-size:18px;font-weight:800;color:#4338ca;">${d.iph}</div>
-            <div style="font-size:11px;color:#64748b;">${fmt(d.util_iph)}</div>
-          </div>
-        </div>
-        <div style="background:#f8fafc;border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:${liqMes[m]?'10px':'0'};">
-          <span>Total ventas: <b>${totalVentas}</b></span>
-          <span style="color:#15803d;">Utilidad: <b>${fmt(utilTotal)}</b></span>
-        </div>`;
-
-      // Liquidaciones del mes
-      if(liqMes[m]) {
-        const fins = Object.entries(liqMes[m]).sort((a,b)=>b[1].count-a[1].count);
-        html += `<div style="margin-top:6px;"><div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:6px;">LIQUIDACIONES</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">`;
-        fins.forEach(([fin,info]) => {
-          html += `<div style="background:#fff1f2;border:1px solid #fecdd3;border-radius:8px;padding:6px 10px;font-size:12px;">
-            <b style="color:#be123c;">${fin}</b>: ${info.count} liq. · ${fmt(info.total)}
-          </div>`;
-        });
-        html += `</div></div>`;
-      }
-
-      html += `</div>`;
-    });
-
-    contenido.innerHTML = html;
-  } catch(e) {
-    contenido.innerHTML = `<div style="color:#dc2626;padding:16px;">❌ Error: ${e.message}</div>`;
-  }
-  loading.style.display = 'none';
-}
-
-// ══════════════════════════════════════════
-//  INVENTARIO iPHONE
-// ══════════════════════════════════════════
-let filtroInvIphone = 'TODOS';
-
-async function guardarIngresoIphone() {
-  const imei   = (document.getElementById('ii-imei')?.value||'').trim();
-  const modelo = (document.getElementById('ii-modelo-sel')?.value||'').trim();
-  const color  = (document.getElementById('ii-color')?.value||'').trim();
-  const bateria = parseInt(document.getElementById('ii-bateria')?.value||'0')||0;
-  const costoRaw = (document.getElementById('ii-costo')?.value||'').replace(/[^0-9]/g,'');
-  const fecha  = document.getElementById('ii-fecha')?.value || fechaHoyLocal();
-  const prov   = document.getElementById('ii-proveedor')?.value || '';
-  const local  = document.getElementById('ii-local')?.value || '';
-  const estado = document.getElementById('ii-estado')?.value || 'DISPONIBLE';
-
-  if(!imei)   { alert('⚠️ Ingresa el IMEI'); return; }
-  if(!modelo) { alert('⚠️ Ingresa el modelo'); return; }
-  if(!costoRaw || costoRaw === '0') { alert('⚠️ Ingresa el costo'); return; }
-
-  // Verificar duplicado
-  try {
-    const exist = await fbQuery('inventario_iphone', 'imei', '==', imei);
-    if(exist.length > 0) { alert('⚠️ Ya existe un iPhone con ese IMEI'); return; }
-  } catch(e) {}
-
-  const btn = document.querySelector('#screen-ingreso-iphone .submit-btn');
-  if(btn) { btn.disabled = true; btn.textContent = 'Guardando...'; }
-
-  try {
-    await fbAdd('inventario_iphone', {
-      imei, modelo, color,
-      bateria,
-      costo: parseFloat(costoRaw),
-      fecha_ingreso: fecha,
-      proveedor: prov,
-      local, estado,
-      fecha_registro: new Date().toISOString()
-    });
-    alert('✅ iPhone agregado al inventario');
-    // limpiar campos
-    ['ii-imei','ii-modelo-sel','ii-modelo-search','ii-color','ii-bateria','ii-costo'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
-    document.getElementById('ii-imei-aviso').style.display = 'none';
-    irA('inventario-iphone');
-  } catch(e) {
-    alert('❌ Error al guardar: ' + e.message);
-  } finally {
-    if(btn) { btn.disabled = false; btn.textContent = 'Agregar iPhone al Inventario ✓'; }
-  }
-}
-
-async function cargarInvIphone() {
-  const lista = document.getElementById('inv-iphone-lista');
-  if(!lista) return;
-  lista.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">Cargando...</div>';
-  try {
-    let docs = await fbGetAll('inventario_iphone');
-    if(filtroInvIphone !== 'TODOS') docs = docs.filter(d => d.estado === filtroInvIphone);
-    docs.sort((a,b) => (b.fecha_ingreso||'').localeCompare(a.fecha_ingreso||''));
-
-    if(!docs.length) { lista.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">Sin equipos</div>'; return; }
-
-    const fmt = n => '$' + Math.round(n||0).toLocaleString('es-CO');
-    const colorEstado = { DISPONIBLE:'#16a34a', RESERVADO:'#d97706', VENDIDO:'#64748b' };
-    const emojiEstado = { DISPONIBLE:'✅', RESERVADO:'⏳', VENDIDO:'💰' };
-
-    lista.innerHTML = docs.map(d => `
-      <div style="background:white;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.06);">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
-          <div style="font-weight:800;font-size:15px;color:#1e293b;">${d.modelo||'Sin modelo'}</div>
-          <span style="background:${colorEstado[d.estado]||'#64748b'}20;color:${colorEstado[d.estado]||'#64748b'};border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;">${emojiEstado[d.estado]||''} ${d.estado||'—'}</span>
-        </div>
-        <div style="font-size:12px;color:#64748b;margin-bottom:4px;">IMEI: <span style="font-weight:600;color:#1e293b;">${d.imei||'—'}</span></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          ${d.color ? `<span style="background:#f1f5f9;border-radius:6px;padding:2px 8px;font-size:12px;color:#475569;">🎨 ${d.color}</span>` : ''}
-          ${d.bateria ? `<span style="background:${d.bateria>=80?'#dcfce7':d.bateria>=60?'#fef9c3':'#fee2e2'};border-radius:6px;padding:2px 8px;font-size:12px;color:${d.bateria>=80?'#15803d':d.bateria>=60?'#854d0e':'#b91c1c'};font-weight:700;">🔋 ${d.bateria}%</span>` : ''}
-        </div>
-        <div style="display:flex;gap:12px;font-size:12px;color:#64748b;flex-wrap:wrap;">
-          <span>💰 Costo: <b style="color:#1e293b;">${fmt(d.costo)}</b></span>
-          <span>📍 ${d.local||'—'}</span>
-          <span>🏭 ${d.proveedor||'—'}</span>
-          <span>📅 ${d.fecha_ingreso||'—'}</span>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <button onclick="editarIphone('${d.id}')" style="flex:1;padding:8px;background:#1a1a2e;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">✏️ Editar</button>
-          <button onclick="eliminarIphone('${d.id}','${d.modelo||'este iPhone'}')" style="padding:8px 12px;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">🗑️</button>
-        </div>
-      </div>`).join('');
-  } catch(e) {
-    lista.innerHTML = `<div style="color:#dc2626;padding:16px;">Error: ${e.message}</div>`;
-  }
-}
-
-async function cambiarEstadoIphone(id, estadoActual) {
-  const estados = ['DISPONIBLE','RESERVADO','VENDIDO'];
-  const opciones = estados.filter(e => e !== estadoActual).map(e => `- ${e}`).join('\n');
-  const nuevo = prompt(`Estado actual: ${estadoActual}\n\nEscribe el nuevo estado:\n${opciones}`);
-  if(!nuevo) return;
-  const val = nuevo.trim().toUpperCase();
-  if(!estados.includes(val)) { alert('Estado no válido'); return; }
-  try {
-    await fbUpdate('inventario_iphone', id, { estado: val });
-    await cargarInvIphone();
-  } catch(e) { alert('Error: ' + e.message); }
-}
-
-async function eliminarIphone(id, modelo) {
-  if(!confirm(`¿Eliminar "${modelo}" del inventario?`)) return;
-  try {
-    await fbDelete('inventario_iphone', id);
-    await cargarInvIphone();
-  } catch(e) { alert('Error: ' + e.message); }
-}
-
-async function sincronizarEstadosIphone(btn) {
-  if(!confirm('¿Sincronizar estados?\n\nEsto revisará todos los IMEI del inventario y marcará como VENDIDO los que ya tienen venta registrada.')) return;
-  if(btn) { btn.textContent = '⏳ Sincronizando...'; btn.disabled = true; }
-  try {
-    const [invDocs, ventasDocs] = await Promise.all([
-      fbGetAll('inventario_iphone'),
-      fbGetAll('ventas_iphone')
-    ]);
-    // Recolectar todos los IMEI que tienen venta registrada
-    const imeiVendidos = new Set(
-      ventasDocs.map(v => (v.imei||'').trim()).filter(i => i.length > 5)
-    );
-    let actualizados = 0;
-    for(const inv of invDocs) {
-      const imei = (inv.imei||'').trim();
-      if(imei && imeiVendidos.has(imei) && inv.estado !== 'VENDIDO') {
-        await fbUpdate('inventario_iphone', inv.id, { estado: 'VENDIDO' });
-        actualizados++;
-      }
-    }
-    await cargarInvIphone();
-    if(btn) { btn.textContent = '🔄 Sincronizar estados con ventas'; btn.disabled = false; }
-    mostrarToastVerde(`✅ Sincronización completa — ${actualizados} equipo${actualizados!==1?'s':''} actualizados`);
-  } catch(e) {
-    if(btn) { btn.textContent = '🔄 Sincronizar estados con ventas'; btn.disabled = false; }
-    alert('Error: ' + e.message);
-  }
-}
-
-let iphoneEditId = null;
-
-async function editarIphone(id) {
-  try {
-    const docs = await fbGetAll('inventario_iphone');
-    const doc = docs.find(d => d.id === id);
-    if(!doc) { alert('No se encontró el equipo'); return; }
-    iphoneEditId = id;
-
-    // Poblar selects de proveedor y local
-    const selProv = document.getElementById('ei-proveedor');
-    const selLocal = document.getElementById('ei-local');
-    if(selProv && window.CONFIG_LISTAS) {
-      const provs = window.CONFIG_LISTAS.proveedores || [];
-      selProv.innerHTML = '<option value="">Seleccionar...</option>' + provs.map(p=>`<option ${p===doc.proveedor?'selected':''}>${p}</option>`).join('');
-    }
-    if(selLocal && window.CONFIG_LISTAS) {
-      const locales = window.CONFIG_LISTAS.locales || [];
-      selLocal.innerHTML = '<option value="">Seleccionar...</option>' + locales.map(l=>`<option ${l===doc.local?'selected':''}>${l}</option>`).join('');
-    }
-
-    // Poblar selector de modelos
-    const refs = window.CONFIG_DATA?.referenciasIphone || [];
-    const selMod = document.getElementById('ei-modelo-sel');
-    if(selMod) {
-      selMod.innerHTML = '<option value="">Seleccionar modelo...</option>' + refs.map(r=>`<option ${r===doc.modelo?'selected':''}>${r}</option>`).join('');
-    }
-
-    // Llenar campos
-    document.getElementById('ei-imei').value = doc.imei || '';
-    document.getElementById('ei-color').value = doc.color || '';
-    document.getElementById('ei-bateria').value = doc.bateria || '';
-    document.getElementById('ei-costo').value = doc.costo || '';
-    document.getElementById('ei-fecha').value = doc.fecha_ingreso || '';
-    const selEst = document.getElementById('ei-estado');
-    if(selEst) selEst.value = doc.estado || 'DISPONIBLE';
-    document.getElementById('ei-modelo-search').value = '';
-
-    irA('editar-iphone');
-  } catch(e) { alert('Error al cargar: ' + e.message); }
-}
-
-function filtrarModeloIphoneEdit() {
-  const q = (document.getElementById('ei-modelo-search')?.value||'').toLowerCase().trim();
-  const sel = document.getElementById('ei-modelo-sel');
-  if(!sel) return;
-  const refs = window.CONFIG_DATA?.referenciasIphone || [];
-  const filtradas = q ? refs.filter(r => r.toLowerCase().includes(q)) : refs;
-  sel.innerHTML = '<option value="">Seleccionar modelo...</option>';
-  filtradas.forEach(r => { const o = document.createElement('option'); o.textContent = r; sel.appendChild(o); });
-}
-
-async function guardarEdicionIphone() {
-  if(!iphoneEditId) { alert('Error: no hay equipo seleccionado'); return; }
-  const imei = document.getElementById('ei-imei')?.value.trim() || '';
-  const modelo = document.getElementById('ei-modelo-sel')?.value || '';
-  const color = document.getElementById('ei-color')?.value.trim() || '';
-  const bateria = parseInt(document.getElementById('ei-bateria')?.value) || 0;
-  const costoRaw = (document.getElementById('ei-costo')?.value||'').replace(/[^0-9]/g,'');
-  const costo = parseFloat(costoRaw) || 0;
-  const fecha = document.getElementById('ei-fecha')?.value || '';
-  const proveedor = document.getElementById('ei-proveedor')?.value || '';
-  const local = document.getElementById('ei-local')?.value || '';
-  const estado = document.getElementById('ei-estado')?.value || 'DISPONIBLE';
-
-  if(!modelo) { alert('Selecciona un modelo'); return; }
-  if(!costo) { alert('Ingresa el costo'); return; }
-
-  try {
-    await fbUpdate('inventario_iphone', iphoneEditId, {
-      imei, modelo, color, bateria, costo, fecha_ingreso: fecha, proveedor, local, estado
-    });
-    iphoneEditId = null;
-    irA('ver-inventario-iphone');
-  } catch(e) { alert('Error al guardar: ' + e.message); }
-}
-
-function filtrarModeloIphone() {
-  const q = (document.getElementById('ii-modelo-search')?.value||'').toLowerCase().trim();
-  const sel = document.getElementById('ii-modelo-sel');
-  if(!sel) return;
-  const refs = window.CONFIG_DATA?.referenciasIphone || [];
-  const filtradas = q ? refs.filter(r => r.toLowerCase().includes(q)) : refs;
-  sel.innerHTML = '<option value="">Seleccionar modelo...</option>';
-  filtradas.forEach(r => sel.innerHTML += `<option>${r}</option>`);
-}
-
-async function validarIMEIiPhone() {
-  const val = (document.getElementById('ii-imei')?.value||'').trim();
-  const aviso = document.getElementById('ii-imei-aviso');
-  if(!aviso) return;
-  if(val.length < 10) { aviso.style.display='none'; return; }
-  try {
-    const exist = await fbQuery('inventario_iphone', 'imei', '==', val);
-    if(exist.length > 0) {
-      aviso.style.display = '';
-      aviso.textContent = '⚠️ Ya existe un iPhone con este IMEI en el inventario';
-    } else { aviso.style.display='none'; }
-  } catch(e) { aviso.style.display='none'; }
-}
-
-let scannerIphone = null;
-function toggleScannerIphone() {
-  const cont = document.getElementById('scanner-container-iphone');
-  if(!cont) return;
-  if(cont.style.display === 'none') {
-    cont.style.display = '';
-    if(typeof Html5Qrcode !== 'undefined') {
-      scannerIphone = new Html5Qrcode('qr-reader-iphone');
-      scannerIphone.start({facingMode:'environment'},{fps:10,qrbox:250},(code)=>{
-        document.getElementById('ii-imei').value = code;
-        validarIMEIiPhone();
-        stopScannerIphone();
-      },()=>{}).catch(()=>stopScannerIphone());
-    }
-  } else { stopScannerIphone(); }
-}
-function stopScannerIphone() {
-  const cont = document.getElementById('scanner-container-iphone');
-  if(cont) cont.style.display='none';
-  if(scannerIphone) { scannerIphone.stop().catch(()=>{}); scannerIphone=null; }
-}
-
-// ══════════════════════════════════════════
-//  CALCULADORA GETS
-// ══════════════════════════════════════════
-let cgEquipoSeleccionado = null;
-let cgEquiposCache = [];
-
-function renderListaCalcGets(equipos) {
-  const lista = document.getElementById('cg-lista-equipos');
-  if(!lista) return;
-  if(!equipos.length) {
-    lista.innerHTML = '<div style="background:#fef3c7;border-radius:12px;padding:16px;text-align:center;color:#92400e;font-weight:700;">Sin resultados.<br><span style="font-size:12px;font-weight:400;">Intenta con otro término.</span></div>';
-    return;
-  }
-  lista.innerHTML = equipos.map(d => `
-      <button onclick="seleccionarEquipoGets('${d.id}','${(d.modelo||'').replace(/'/g,"\\'")}','${d.imei||''}',${d.costo||0},'${d.local||''}','${(d.color||'').replace(/'/g,"\\'")}',${d.bateria||0})"
-        style="width:100%;background:white;border:2px solid #e2e8f0;border-radius:12px;padding:14px;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;">
-        <div style="flex:1;min-width:0;">
-          <div style="font-weight:800;font-size:15px;color:#1e293b;">${d.modelo||'iPhone'}</div>
-          ${d.imei ? `<div style="font-size:12px;color:#475569;margin-top:3px;font-family:monospace;letter-spacing:0.5px;">IMEI: ${d.imei}</div>` : ''}
-          <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;">
-            ${d.color ? `<span style="font-size:11px;color:#64748b;">🎨 ${d.color}</span>` : ''}
-            ${d.bateria ? `<span style="font-size:11px;color:${d.bateria>=80?'#15803d':d.bateria>=60?'#854d0e':'#b91c1c'};font-weight:700;">🔋 ${d.bateria}%</span>` : ''}
-            <span style="font-size:11px;color:#64748b;">📍 ${d.local||'Sin local'}</span>
-          </div>
-        </div>
-        <span style="font-size:20px;margin-left:8px;">›</span>
-      </button>`).join('');
-}
-
-function filtrarCalcGets() {
-  const q = (document.getElementById('cg-filtro')?.value||'').toLowerCase().trim();
-  if(!q) { renderListaCalcGets(cgEquiposCache); return; }
-  const filtrados = cgEquiposCache.filter(d =>
-    (d.modelo||'').toLowerCase().includes(q) ||
-    (d.imei||'').toLowerCase().includes(q) ||
-    (d.color||'').toLowerCase().includes(q)
-  );
-  renderListaCalcGets(filtrados);
-}
-
-async function cargarEquiposCalcGets() {
-  const lista = document.getElementById('cg-lista-equipos');
-  if(!lista) return;
-  document.getElementById('cg-paso1').style.display = '';
-  document.getElementById('cg-paso2').style.display = 'none';
-  cgEquipoSeleccionado = null;
-  cgEquiposCache = [];
-  const filtroEl = document.getElementById('cg-filtro');
-  if(filtroEl) filtroEl.value = '';
-
-  lista.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">Cargando equipos...</div>';
-  try {
-    const docs = await fbGetAll('inventario_iphone');
-    const disponibles = docs.filter(d => d.estado === 'DISPONIBLE');
-    cgEquiposCache = disponibles;
-    if(!disponibles.length) {
-      lista.innerHTML = '<div style="background:#fef3c7;border-radius:12px;padding:16px;text-align:center;color:#92400e;font-weight:700;">Sin equipos disponibles en este momento.<br><span style="font-size:12px;font-weight:400;">Consulta con el encargado.</span></div>';
-      return;
-    }
-    renderListaCalcGets(disponibles);
-  } catch(e) {
-    lista.innerHTML = `<div style="color:#dc2626;padding:16px;">Error cargando equipos. Intenta de nuevo.</div>`;
-  }
-}
-
-function seleccionarEquipoGets(id, modelo, imei, costo, local, color, bateria) {
-  cgEquipoSeleccionado = { id, modelo, imei, costo: parseFloat(costo)||0, local, color, bateria: parseInt(bateria)||0 };
-  document.getElementById('cg-paso1').style.display = 'none';
-  document.getElementById('cg-paso2').style.display = '';
-
-  const sel = document.getElementById('cg-equipo-sel');
-  if(sel) sel.innerHTML = `
-    <div style="font-size:12px;color:#64748b;margin-bottom:4px;">Equipo seleccionado</div>
-    <div style="font-weight:800;font-size:17px;color:#1a1a2e;">🍎 ${modelo}</div>
-    ${imei ? `<div style="font-size:13px;color:#475569;margin-top:4px;font-family:monospace;letter-spacing:0.5px;background:#f1f5f9;display:inline-block;padding:3px 8px;border-radius:6px;">IMEI: ${imei}</div>` : ''}
-    <div style="display:flex;gap:10px;margin-top:5px;flex-wrap:wrap;">
-      ${color ? `<span style="font-size:12px;color:#475569;">🎨 ${color}</span>` : ''}
-      ${bateria ? `<span style="font-size:12px;font-weight:700;color:${bateria>=80?'#15803d':bateria>=60?'#854d0e':'#b91c1c'};">🔋 ${bateria}%</span>` : ''}
-      <span style="font-size:12px;color:#64748b;">📍 ${local||'—'}</span>
-    </div>`;
-
-  document.getElementById('cg-cupo').value = '';
-  document.getElementById('cg-resultado').style.display = 'none';
-}
-
-function calcGets() {
-  if(!cgEquipoSeleccionado) return;
-  const cupoRaw = (document.getElementById('cg-cupo')?.value||'').replace(/[^0-9]/g,'');
-  const cupo = parseFloat(cupoRaw)||0;
-  const res = document.getElementById('cg-resultado');
-  if(!res) return;
-  if(cupo < 50000) { res.style.display='none'; return; }
-
-  const costo = cgEquipoSeleccionado.costo;
-
-  // Fórmula correcta:
-  // Gets paga = cupo × 0.9  (interno, no se muestra)
-  // Efectivo mínimo = costo − (cupo × 0.9)
-  // Opción 1: inicial = efectivo mínimo + $200.000 utilidad, redondeado a $10.000
-  // Opción 2: inicial = efectivo mínimo + $200.000 utilidad efectivo, redondeado a $10.000
-  //           + pagaré $200.000 (2 cuotas de $100.000) sujeto a verificación
-
-  const getsPaga = Math.round(cupo * 0.9); // interno
-  const efecMinimo = Math.max(0, costo - getsPaga);
-
-  // Opción 1: efectivo mínimo + $400.000 utilidad completa en efectivo
-  const opc1 = Math.ceil((efecMinimo + 400000) / 10000) * 10000;
-
-  // Opción 2: efectivo mínimo + $200.000 utilidad en efectivo + $200.000 en pagaré
-  const opc2Efec = Math.ceil((efecMinimo + 200000) / 10000) * 10000;
-  const opc2Pagare = 200000;
-
-  const fmt = n => '$' + Math.round(n).toLocaleString('es-CO');
-
-  res.style.display = '';
-  res.innerHTML = `
-    <div style="background:#f0fdf4;border:2px solid #16a34a;border-radius:14px;padding:16px;margin-bottom:12px;">
-      <div style="font-weight:800;font-size:13px;color:#15803d;margin-bottom:10px;">✅ OPCIÓN 1 — Inicial completa en efectivo</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:14px;color:#374151;font-weight:700;">Inicial a cobrar:</span>
-        <span style="font-size:26px;font-weight:900;color:#15803d;">${fmt(opc1)}</span>
-      </div>
-    </div>
-
-    <div style="background:#ede9fe;border:2px solid #7c3aed;border-radius:14px;padding:16px;">
-      <div style="font-weight:800;font-size:13px;color:#6d28d9;margin-bottom:10px;">📝 OPCIÓN 2 — Con pagaré <span style="font-weight:400;font-size:11px;">(sujeto a verificación)</span></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <span style="font-size:14px;color:#374151;font-weight:700;">Efectivo:</span>
-        <span style="font-size:24px;font-weight:900;color:#6d28d9;">${fmt(opc2Efec)}</span>
-      </div>
-      <div style="background:white;border-radius:10px;padding:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:13px;color:#6d28d9;font-weight:700;">+ Pagaré:</span>
-          <span style="font-size:18px;font-weight:800;color:#6d28d9;">${fmt(opc2Pagare)}</span>
-        </div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:4px;">2 cuotas de ${fmt(opc2Pagare/2)} — solo si aplica</div>
-      </div>
-    </div>`;
 }
 
 </script>
