@@ -6927,7 +6927,17 @@ function generarReporteLiquidacion(tipo, formato) {
   if(desde) ventas = ventas.filter(v => v.fecha >= desde);
   if(hasta) ventas = ventas.filter(v => v.fecha <= hasta);
 
-  if(ventas.length === 0) { alert('⚠️ No hay ventas para este reporte en el período seleccionado.'); return; }
+  if(ventas.length === 0) {
+    // Debug: mostrar qué tiene la venta más reciente completa
+    const todas = (iphoneVentas||[]).filter(v => v.estado === 'COMPLETA');
+    if(todas.length > 0) {
+      const ult = todas[todas.length-1];
+      alert(`⚠️ No hay ventas para "${tipo}" en el período.\n\nÚltima venta completa:\nFinanciera: ${ult.financiera}\nusuario_ecredit: "${ult.usuario_ecredit}"\npunto_venta: "${ult.punto_venta}"\n\nRevisa que estos valores coincidan.`);
+    } else {
+      alert('⚠️ No hay ventas completas registradas.');
+    }
+    return;
+  }
 
   const fmt = n => { const neg = n < 0; const s = '$' + Math.abs(Math.round(n)).toLocaleString('es-CO'); return neg ? `(${s})` : s; };
   const hoy = new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
@@ -7723,8 +7733,8 @@ async function cargarVentasIphone() {
       comEnc: parseFloat(d.comision_encargada)||0, utilNeta: parseFloat(d.utilidad_neta)||0,
       estado: d.estado||'PENDIENTE', liquidado: d.liquidado||'NO',
       pagoFinanciera: parseFloat(d.pago_financiera)||0,
-      usuario_ecredit: d.usuario_ecredit||'OFICINA',
-      punto_venta: d.punto_venta||'OFICINA',
+      usuario_ecredit: d.usuario_ecredit||'',
+      punto_venta: d.punto_venta||'',
       pago_paola_neto: parseFloat(d.pago_paola_neto)||0,
       pago_a_shaid: parseFloat(d.pago_a_shaid)||0,
       ganancia_shaid: parseFloat(d.ganancia_shaid)||0,
