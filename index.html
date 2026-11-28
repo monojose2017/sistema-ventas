@@ -6952,7 +6952,7 @@ function generarReporteLiquidacion(tipo, formato) {
         const bruto = (v.vs||0) - (v.cuotaSistema||0);
         const cuatroXMil = Math.round((bruto - 140000) * 0.004);
         const neto = v.pago_paola_neto || (bruto - 140000 - cuatroXMil);
-        return [v.nombre||'', v.ref, v.vs||0, v.cuotaInicial||0, bruto, -140000, -cuatroXMil, neto];
+        return [v.nombre||'', v.ref, v.vs||0, v.cuotaSistema||0, bruto, -140000, -cuatroXMil, neto];
       });
       const total = ventas.reduce((s,v) => { const b=(v.vs||0)-(v.cuotaSistema||0); return s+(v.pago_paola_neto||(b-140000-Math.round((b-140000)*0.004))); }, 0);
       const ws_data = [[titulo],[`Generado: ${hoy} | Período: ${periodo}`],[],hdrs,...filas,[],['','','','','','','TOTAL LO QUE ME MANDA PAOLA:',Math.round(total)]];
@@ -7146,7 +7146,7 @@ function generarReporteLiquidacion(tipo, formato) {
           const bruto = (v.vs||0)-(v.cuotaSistema||0);
           const cuatroXMil = Math.round((bruto-140000)*0.004);
           const neto = v.pago_paola_neto||(bruto-140000-cuatroXMil);
-          return {n:v.nombre||'',r:v.ref,vs:fmt(v.vs||0),ci:fmt(v.cuotaInicial||0),bp:fmt(bruto),cm:'−$140.000',tx:'−'+fmt(cuatroXMil),mp:fmt(neto)};
+          return {n:v.nombre||'',r:v.ref,vs:fmt(v.vs||0),ci:fmt(v.cuotaSistema||0),bp:fmt(bruto),cm:'−$140.000',tx:'−'+fmt(cuatroXMil),mp:fmt(neto)};
         });
         foot = [['','','','','','','TOTAL LO QUE ME MANDA PAOLA:',fmt(totalP)]];
       } else {
