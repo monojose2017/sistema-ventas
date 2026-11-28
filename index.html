@@ -6919,6 +6919,9 @@ function generarReporteLiquidacion(tipo, formato) {
   if(desde) ventas = ventas.filter(v => v.fecha >= desde);
   if(hasta) ventas = ventas.filter(v => v.fecha <= hasta);
 
+  // Ordenar de más reciente a más antigua
+  ventas.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''));
+
   if(ventas.length === 0) {
     // Debug: mostrar qué tiene la venta más reciente completa
     const todas = (iphoneVentas||[]).filter(v => v.estado === 'COMPLETA');
@@ -7984,6 +7987,7 @@ function renderListaIphone() {
     lista.innerHTML = `<div style="text-align:center;padding:30px;color:#94a3b8;">No hay ventas ${iphoneTabActual === 'pendientes' ? 'de crédito pendientes' : iphoneTabActual === 'completas' ? 'completas' : 'de contado'}</div>`;
     return;
   }
+  filtradas.sort((a,b) => (b.fecha||'').localeCompare(a.fecha||''));
   lista.innerHTML = filtradas.map(v => `
     <div style="background:white;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);border-left:4px solid ${v.estado==='PENDIENTE'?'#d97706':'#16a34a'};">
       <div onclick="abrirCompletarIphone(${v.idx})" style="cursor:pointer;">
@@ -8311,14 +8315,29 @@ async function guardarCompletarIphone() {
 function abrirRegistrarPago(idx) {
   const v = iphoneVentas[idx];
   if(!v) return;
-
-  // Calcular valor sugerido según financiera y tipo
-  const vsEfectivo = v.financiera === 'OME-CREDIT' ? v.vs * 0.9 : v.vs;
-  const descuento = v.financiera === 'OME-CREDIT' ? 300000 : 250000;
-  const sugerido = v.tipo === 'MIO' 
-    ? vsEfectivo - v.cuotaSistema - descuento
-    : vsEfectivo - v.cuotaSistema - v.costo - descuento;
   const fmt = n => '$'+Math.round(n).toLocaleString('es-CO');
+
+  // Determinar tipo de pago y valor sugerido
+  const essPaola = v.financiera === 'E-CREDIT' && v.usuario_ecredit === 'PAOLA';
+  let sugerido, labelValor, detalleCalculo;
+
+  if(essPaola) {
+    // Paola: mostrar lo que me manda Paola
+    const bruto = (v.vs||0) - (v.cuotaSistema||0);
+    const cuatroXMil = Math.round((bruto - 140000) * 0.004);
+    sugerido = v.pago_paola_neto || (bruto - 140000 - cuatroXMil);
+    labelValor = 'Lo que me manda Paola:';
+    detalleCalculo = `VS - Cuota sistema - $140.000 - 4×1000`;
+  } else {
+    // MOVISIM normal
+    const vsEfectivo = v.financiera === 'OME-CREDIT' ? v.vs * 0.9 : v.vs;
+    const descuento = v.financiera === 'OME-CREDIT' ? 300000 : 250000;
+    sugerido = v.tipo === 'MIO'
+      ? vsEfectivo - v.cuotaSistema - descuento
+      : vsEfectivo - v.cuotaSistema - v.costo - descuento;
+    labelValor = 'Valor sugerido (pago MOVISIM):';
+    detalleCalculo = `VS${v.financiera==='OME-CREDIT'?' × 90%':''} - Cuota sistema - ${fmt(descuento)}`;
+  }
 
   // Mostrar modal
   const modal = document.createElement('div');
@@ -8327,11 +8346,11 @@ function abrirRegistrarPago(idx) {
   modal.innerHTML = `
     <div style="background:white;border-radius:16px;padding:20px;width:100%;max-width:400px;">
       <div style="font-weight:800;font-size:16px;margin-bottom:4px;">💰 Registrar pago</div>
-      <div style="font-size:13px;color:#64748b;margin-bottom:16px;">${v.ref} · ${v.financiera}</div>
+      <div style="font-size:13px;color:#64748b;margin-bottom:16px;">${v.ref} · ${v.financiera}${essPaola?' · 👩 Paola':''}</div>
       <div style="background:#f0fdf4;border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;">
-        <div style="color:#64748b;">Valor sugerido (lo que debería depositar):</div>
+        <div style="color:#64748b;">${labelValor}</div>
         <div style="font-size:18px;font-weight:900;color:#16a34a;">${fmt(sugerido)}</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:4px;">VS${v.financiera==='OME-CREDIT'?' × 90%':''} - Cuota sistema${v.tipo==='OFICINA'?' - Costo MOVISIM':''} - ${fmt(descuento)}</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:4px;">${detalleCalculo}</div>
       </div>
       <div style="margin-bottom:14px;">
         <label style="font-size:12px;font-weight:700;color:#475569;display:block;margin-bottom:6px;">PAGO REAL RECIBIDO</label>
@@ -8414,7 +8433,7 @@ async function cargarLiquidaciones() {
         }; 
       } 
     });
-    liqCompletadas = Object.values(liquidados);
+    liqCompletadas = Object.values(liquidados).sort((a,b) => (b.fecha||'').localeCompare(a.fecha||''));
     window.LIQ_PENDIENTES = [];
     ventas.forEach(d => {
       const tipo = d.tipo||""; const estado = d.estado||"";
@@ -8426,6 +8445,7 @@ async function cargarLiquidaciones() {
       const costo = findImei(imei)?.costo || 0;
       window.LIQ_PENDIENTES.push({ fecha:d.fecha, local:d.local, tipo, ref:d.referencia, imei, porc:parseFloat(d.porcentaje)||0, cuotaFinal:parseFloat(d.cuota_neta)||0, cuotaSug:parseFloat(d.cuota)||0, costo, id:d.id });
     });
+    window.LIQ_PENDIENTES.sort((a,b) => (b.fecha||'').localeCompare(a.fecha||''));
     document.getElementById("liq-loading").style.display = "none";
     renderLiquidaciones();
   } catch(e) {
