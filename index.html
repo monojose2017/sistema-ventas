@@ -1041,14 +1041,6 @@ body{font-family:'Nunito',sans-serif;background:#e8edf5;min-height:100vh;display
       </div>
     </div>
 
-    <!-- Botones reporte pendientes -->
-    <div style="margin-top:16px;padding-top:16px;border-top:1px solid #e2e8f0;">
-      <div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;">📄 Reporte Pendientes de Pago</div>
-      <div style="display:flex;gap:8px;">
-        <button onclick="generarReporteIphone('excel')" style="flex:1;padding:12px;background:linear-gradient(135deg,#15803d,#16a34a);color:white;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">📊 Excel</button>
-        <button onclick="generarReporteIphone('pdf')" style="flex:1;padding:12px;background:linear-gradient(135deg,#1a1a2e,#16213e);color:white;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;">📄 PDF</button>
-      </div>
-    </div>
     <!-- 3 REPORTES DE LIQUIDACIÓN -->
     <div style="margin-top:16px;padding-top:16px;border-top:1px solid #e2e8f0;">
       <div style="font-size:13px;font-weight:800;color:#1a1a2e;margin-bottom:12px;">📊 Reportes de Liquidación</div>
@@ -6906,7 +6898,7 @@ function generarReporteLiquidacion(tipo, formato) {
   const desde = document.getElementById('rep-desde')?.value || '';
   const hasta = document.getElementById('rep-hasta')?.value || '';
 
-  let ventas = (iphoneVentas || []).filter(v => v.estado === 'COMPLETA');
+  let ventas = (iphoneVentas || []).filter(v => v.estado === 'COMPLETA' && v.liquidado !== 'SI');
 
   // Filtro por tipo — cada reporte es independiente
   if(tipo === 'shaid') {
