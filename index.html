@@ -6908,13 +6908,19 @@ function generarReporteLiquidacion(tipo, formato) {
 
   let ventas = (iphoneVentas || []).filter(v => v.estado === 'COMPLETA');
 
-  // Filtro por tipo
-  if(tipo === 'oficina') {
-    ventas = ventas.filter(v => v.financiera === 'OME-CREDIT' || (v.financiera === 'E-CREDIT' && (v.usuario_ecredit||'OFICINA') === 'OFICINA'));
-  } else if(tipo === 'paola') {
-    ventas = ventas.filter(v => v.financiera === 'E-CREDIT' && v.usuario_ecredit === 'PAOLA');
-  } else if(tipo === 'shaid') {
+  // Filtro por tipo — cada reporte es independiente
+  if(tipo === 'shaid') {
+    // Shaid: solo ventas de ruta — para saber cuánto le pago
     ventas = ventas.filter(v => v.punto_venta === 'SHAID');
+  } else if(tipo === 'paola') {
+    // Paola: E-CREDIT usuario Paola (sin importar si es Shaid o no)
+    ventas = ventas.filter(v => v.financiera === 'E-CREDIT' && v.usuario_ecredit === 'PAOLA');
+  } else if(tipo === 'oficina') {
+    // Oficina: OME-CREDIT + E-CREDIT usuario Oficina — igual que antes, solo excluye Paola
+    ventas = ventas.filter(v =>
+      v.financiera === 'OME-CREDIT' ||
+      (v.financiera === 'E-CREDIT' && (v.usuario_ecredit||'OFICINA') === 'OFICINA')
+    );
   }
 
   // Filtro por fecha
@@ -7716,7 +7722,14 @@ async function cargarVentasIphone() {
       porcEnc: parseFloat(d.porc_encargada)||0, utilBruta: parseFloat(d.utilidad_bruta)||0,
       comEnc: parseFloat(d.comision_encargada)||0, utilNeta: parseFloat(d.utilidad_neta)||0,
       estado: d.estado||'PENDIENTE', liquidado: d.liquidado||'NO',
-      pagoFinanciera: parseFloat(d.pago_financiera)||0
+      pagoFinanciera: parseFloat(d.pago_financiera)||0,
+      usuario_ecredit: d.usuario_ecredit||'OFICINA',
+      punto_venta: d.punto_venta||'OFICINA',
+      pago_paola_neto: parseFloat(d.pago_paola_neto)||0,
+      pago_a_shaid: parseFloat(d.pago_a_shaid)||0,
+      ganancia_shaid: parseFloat(d.ganancia_shaid)||0,
+      shaid_costo: parseFloat(d.shaid_costo)||0,
+      shaid_quien_cuota: d.shaid_quien_cuota||'YO'
     }));
     renderListaIphone();
     mostrarResumenUtilIphone();
