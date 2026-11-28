@@ -6951,21 +6951,23 @@ function generarReporteLiquidacion(tipo, formato) {
     let hdrs, filas;
 
     if(tipo === 'paola') {
-      hdrs = ['FECHA','REF','IMEI','CÉDULA','NOMBRE','FINANCIERA','VS','CTA SISTEMA','COSTO','COSTO PAOLA BRUTO','4×1000','LO QUE MANDA PAOLA','UT. BRUTA','UT. NETA'];
-      filas = ventas.map(v => [v.fecha, v.ref, v.imei||'', v.cedula||'', v.nombre||'', v.financiera, v.vs||0, v.cuotaSistema||0, v.costo||0,
-        (v.vs||0)-(v.cuotaSistema||0), Math.round(((v.vs||0)-(v.cuotaSistema||0)-140000)*0.004),
-        v.pago_paola_neto||0, v.utilidad_bruta||0, v.utilidad_neta||0]);
-      const total = ventas.reduce((s,v) => s + (v.pago_paola_neto||0), 0);
-      const ws_data = [[titulo],[`Generado: ${hoy} | Período: ${periodo}`],[],hdrs,...filas,[],['','','','','','','','','','','','TOTAL LO QUE MANDA PAOLA:',Math.round(total)]];
+      // PAOLA: Nombre, Ref, VS, Cuota inicial, Bruto Paola, -140k, -4x1000, Lo que manda
+      hdrs = ['NOMBRE','REFERENCIA','VS','CUOTA INICIAL','LO QUE LE PAGAN A PAOLA','− $140.000','− 4×1000','LO QUE ME MANDA PAOLA'];
+      filas = ventas.map(v => {
+        const bruto = (v.vs||0) - (v.cuotaSistema||0);
+        const cuatroXMil = Math.round((bruto - 140000) * 0.004);
+        const neto = v.pago_paola_neto || (bruto - 140000 - cuatroXMil);
+        return [v.nombre||'', v.ref, v.vs||0, v.cuotaInicial||0, bruto, -140000, -cuatroXMil, neto];
+      });
+      const total = ventas.reduce((s,v) => { const b=(v.vs||0)-(v.cuotaSistema||0); return s+(v.pago_paola_neto||(b-140000-Math.round((b-140000)*0.004))); }, 0);
+      const ws_data = [[titulo],[`Generado: ${hoy} | Período: ${periodo}`],[],hdrs,...filas,[],['','','','','','','TOTAL LO QUE ME MANDA PAOLA:',Math.round(total)]];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ws_data), 'Paola');
     } else if(tipo === 'shaid') {
-      hdrs = ['FECHA','REF','IMEI','CÉDULA','NOMBRE','FINANCIERA','UT. NETA','COSTO SHAID','CUOTA SHAID RECIBIÓ','PAGO A SHAID','MI GANANCIA'];
-      filas = ventas.map(v => [v.fecha, v.ref, v.imei||'', v.cedula||'', v.nombre||'', v.financiera,
-        v.utilidad_neta||0, v.shaid_costo||0, v.shaid_costo&&v.shaid_quien_cuota==='SHAID' ? v.cuotaInicial||0 : 0,
-        v.pago_a_shaid||0, v.ganancia_shaid||0]);
+      // SHAID: Nombre, Ref, Financiera, Costo equipo, +50.000, Lo que le pago
+      hdrs = ['NOMBRE','REFERENCIA','FINANCIERA','COSTO EQUIPO (SHAID)','+ $50.000','LE PAGO A SHAID'];
+      filas = ventas.map(v => [v.nombre||'', v.ref, v.financiera, v.shaid_costo||0, 50000, v.pago_a_shaid||0]);
       const totalPago = ventas.reduce((s,v) => s + (v.pago_a_shaid||0), 0);
-      const totalGanancia = ventas.reduce((s,v) => s + (v.ganancia_shaid||0), 0);
-      const ws_data = [[titulo],[`Generado: ${hoy} | Período: ${periodo}`],[],hdrs,...filas,[],['','','','','','','','','','TOTAL PAGO SHAID:',Math.round(totalPago)],['','','','','','','','','','MI GANANCIA TOTAL:',Math.round(totalGanancia)]];
+      const ws_data = [[titulo],[`Generado: ${hoy} | Período: ${periodo}`],[],hdrs,...filas,[],['','','','','TOTAL LE PAGO A SHAID:',Math.round(totalPago)]];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ws_data), 'Shaid');
     } else {
       hdrs = ['FECHA','REF','IMEI','CÉDULA','NOMBRE','FINANCIERA','VS','CTA SISTEMA','TIPO','COSTO','PAGO MOVISIM','UT. BRUTA','UT. NETA'];
@@ -7001,16 +7003,31 @@ function generarReporteLiquidacion(tipo, formato) {
 
     let cols, rows, foot;
     if(tipo === 'paola') {
-      cols = [{header:'FECHA',dataKey:'f'},{header:'REF',dataKey:'r'},{header:'IMEI',dataKey:'i'},{header:'NOMBRE',dataKey:'n'},{header:'VS',dataKey:'vs'},{header:'CTA SIS',dataKey:'cs'},{header:'COSTO',dataKey:'co'},{header:'BRUTO PAOLA',dataKey:'bp'},{header:'4×1000',dataKey:'tx'},{header:'MANDA PAOLA',dataKey:'mp'},{header:'UT.NETA',dataKey:'un'}];
-      const total = ventas.reduce((s,v) => s + (v.pago_paola_neto||0), 0);
-      rows = ventas.map(v => ({f:v.fecha,r:v.ref,i:v.imei||'',n:v.nombre||'',vs:fmt(v.vs||0),cs:fmt(v.cuotaSistema||0),co:fmt(v.costo||0),bp:fmt((v.vs||0)-(v.cuotaSistema||0)),tx:fmt(Math.round(((v.vs||0)-(v.cuotaSistema||0)-140000)*0.004)),mp:fmt(v.pago_paola_neto||0),un:fmt(v.utilidad_neta||0)}));
-      foot = [['','','','','','','','','TOTAL LO QUE MANDA PAOLA:','',fmt(total)]];
+      // PDF Paola: Nombre, Ref, VS, Cuota inicial, Bruto Paola, -140k, -4x1000, Lo que manda
+      cols = [
+        {header:'NOMBRE',dataKey:'n'},{header:'REFERENCIA',dataKey:'r'},
+        {header:'VS',dataKey:'vs'},{header:'CUOTA INICIAL',dataKey:'ci'},
+        {header:'LO QUE LE PAGAN A PAOLA',dataKey:'bp'},{header:'− $140.000',dataKey:'cm'},
+        {header:'− 4×1000',dataKey:'tx'},{header:'LO QUE ME MANDA',dataKey:'mp'}
+      ];
+      const totalP = ventas.reduce((s,v) => { const b=(v.vs||0)-(v.cuotaSistema||0); return s+(v.pago_paola_neto||(b-140000-Math.round((b-140000)*0.004))); }, 0);
+      rows = ventas.map(v => {
+        const bruto = (v.vs||0)-(v.cuotaSistema||0);
+        const cuatroXMil = Math.round((bruto-140000)*0.004);
+        const neto = v.pago_paola_neto||(bruto-140000-cuatroXMil);
+        return {n:v.nombre||'',r:v.ref,vs:fmt(v.vs||0),ci:fmt(v.cuotaInicial||0),bp:fmt(bruto),cm:'−$140.000',tx:'−'+fmt(cuatroXMil),mp:fmt(neto)};
+      });
+      foot = [['','','','','','','TOTAL LO QUE ME MANDA PAOLA:',fmt(totalP)]];
     } else if(tipo === 'shaid') {
-      cols = [{header:'FECHA',dataKey:'f'},{header:'REF',dataKey:'r'},{header:'IMEI',dataKey:'i'},{header:'NOMBRE',dataKey:'n'},{header:'FINANCIERA',dataKey:'fi'},{header:'UT.NETA',dataKey:'un'},{header:'COSTO SHAID',dataKey:'cs'},{header:'CUOTA ÉL REC.',dataKey:'ce'},{header:'PAGO SHAID',dataKey:'ps'},{header:'MI GANANCIA',dataKey:'mg'}];
+      // PDF Shaid: Nombre, Ref, Financiera, Costo equipo, +50.000, Lo que le pago
+      cols = [
+        {header:'NOMBRE',dataKey:'n'},{header:'REFERENCIA',dataKey:'r'},
+        {header:'FINANCIERA',dataKey:'fi'},{header:'COSTO EQUIPO (SHAID)',dataKey:'cs'},
+        {header:'+ $50.000',dataKey:'mg'},{header:'LE PAGO A SHAID',dataKey:'ps'}
+      ];
       const totalPago = ventas.reduce((s,v) => s + (v.pago_a_shaid||0), 0);
-      const totalGan = ventas.reduce((s,v) => s + (v.ganancia_shaid||0), 0);
-      rows = ventas.map(v => ({f:v.fecha,r:v.ref,i:v.imei||'',n:v.nombre||'',fi:v.financiera,un:fmt(v.utilidad_neta||0),cs:fmt(v.shaid_costo||0),ce:v.shaid_quien_cuota==='SHAID'?fmt(v.cuotaInicial||0):'$0',ps:fmt(v.pago_a_shaid||0),mg:fmt(v.ganancia_shaid||0)}));
-      foot = [['','','','','','','','TOTAL PAGO SHAID:',fmt(totalPago),'MI GANANCIA:',fmt(totalGan)]];
+      rows = ventas.map(v => ({n:v.nombre||'',r:v.ref,fi:v.financiera,cs:fmt(v.shaid_costo||0),mg:'+$50.000',ps:fmt(v.pago_a_shaid||0)}));
+      foot = [['','','','','TOTAL LE PAGO A SHAID:',fmt(totalPago)]];
     } else {
       cols = [{header:'FECHA',dataKey:'f'},{header:'REF',dataKey:'r'},{header:'IMEI',dataKey:'i'},{header:'NOMBRE',dataKey:'n'},{header:'FINANCIERA',dataKey:'fi'},{header:'VS',dataKey:'vs'},{header:'CTA SIS',dataKey:'cs'},{header:'TIPO',dataKey:'ti'},{header:'COSTO',dataKey:'co'},{header:'UT.BRUTA',dataKey:'ub'},{header:'UT.NETA',dataKey:'un'}];
       const totalUt = ventas.reduce((s,v) => s + (v.utilidad_neta||0), 0);
