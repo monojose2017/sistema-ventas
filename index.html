@@ -3098,7 +3098,7 @@ async function exportarTablaConsultaPDF() {
   doc.setFont(undefined,'bold');
   doc.text('OBSERVACIÓN: LAS CUOTAS QUINCENALES LAS DA LA PLATAFORMA.', 148, finalY + 8, { align: 'center' });
 
-  doc.save(`Tabla_${tabla}_CREDYCaribe.pdf`);
+  const blobTabla = doc.output('blob'); const urlTabla = URL.createObjectURL(blobTabla); window.open(urlTabla, '_blank');
 }
 
 async function setTablaConsulta(tabla) {
@@ -6889,7 +6889,7 @@ function generarReporteIphone(formato) {
     doc.setTextColor(totalG < 0 ? 252 : 134, totalG < 0 ? 165 : 239, totalG < 0 ? 165 : 172);
     doc.text(fmt(totalG), 287, y+7, {align:'right'});
 
-    doc.save(`Reporte_iPhones_${new Date().toISOString().split('T')[0]}.pdf`);
+    const blobR = doc.output('blob'); const urlR = URL.createObjectURL(blobR); window.open(urlR, '_blank');
     mostrarToastVerde('✅ PDF descargado en tus descargas');
   }
 }
@@ -6962,14 +6962,51 @@ function generarReporteLiquidacion(tipo, formato) {
       const ws_data = [[titulo],[`Generado: ${hoy} | Período: ${periodo}`],[],hdrs,...filas,[],['','','','','TOTAL LE PAGO A SHAID:',Math.round(totalPago)]];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ws_data), 'Shaid');
     } else {
-      hdrs = ['FECHA','REF','IMEI','CÉDULA','NOMBRE','FINANCIERA','VS','CTA SISTEMA','TIPO','COSTO','PAGO MOVISIM','UT. BRUTA','UT. NETA'];
-      filas = ventas.map(v => [v.fecha, v.ref, v.imei||'', v.cedula||'', v.nombre||'', v.financiera,
-        v.vs||0, v.cuotaSistema||0, v.tipo||'', v.costo||0,
-        v.utilidad_neta ? Math.round(v.utilidad_bruta - (v.costo||0)) : 0,
-        v.utilidad_bruta||0, v.utilidad_neta||0]);
-      const totalUt = ventas.reduce((s,v) => s + (v.utilidad_neta||0), 0);
-      const ws_data = [[titulo],[`Generado: ${hoy} | Período: ${periodo}`],[],hdrs,...filas,[],['','','','','','','','','','','','UTILIDAD NETA TOTAL:',Math.round(totalUt)]];
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ws_data), 'Oficina');
+      // OFICINA EXCEL: dos hojas separadas (E-CREDIT y OME-CREDIT) + Resumen, igual que generarReporteIphone
+      const calcOfiX = v => {
+        const esOme = v.financiera === 'OME-CREDIT';
+        const vsEf = esOme ? Math.round(v.vs * 0.9) : v.vs;
+        const desc = esOme ? 300000 : 250000;
+        const desembolso = vsEf - v.cuotaSistema;
+        const pagoMovisim = v.tipo === 'MIO' ? desembolso - desc : desembolso - v.costo - desc;
+        return { ...v, vsEf, desembolso, pagoMovisim };
+      };
+      const ecreditX   = ventas.filter(v => v.financiera === 'E-CREDIT').map(calcOfiX);
+      const omecreditX = ventas.filter(v => v.financiera === 'OME-CREDIT').map(calcOfiX);
+      const totalEX = ecreditX.reduce((s,v) => s + v.pagoMovisim, 0);
+      const totalOX = omecreditX.reduce((s,v) => s + v.pagoMovisim, 0);
+      const totalGX = totalEX + totalOX;
+
+      const crearHojaOfi = (datos, hdrs2, filasDatos, totalLabel, total) => {
+        const ws_data = [
+          [`REPORTE IPHONES PENDIENTES — JOSE CAMARGO`],
+          [`Generado: ${hoy} | Período: ${periodo}`],
+          [],
+          hdrs2,
+          ...filasDatos,
+          [],
+          [...Array(hdrs2.length - 2).fill(''), totalLabel, Math.round(total)]
+        ];
+        return XLSX.utils.aoa_to_sheet(ws_data);
+      };
+
+      const hdrsEX = ["FECHA","REFERENCIA","IMEI","CÉDULA","NOMBRE","VS","CTA SISTEMA","TIPO","COSTO","DESEMBOLSO","PAGO MOVISIM"];
+      const filasEX = ecreditX.map(v => [v.fecha, v.ref, v.imei||'', v.cedula||'', v.nombre||'', v.vs, v.cuotaSistema, v.tipo||'', v.costo, Math.round(v.desembolso), Math.round(v.pagoMovisim)]);
+      XLSX.utils.book_append_sheet(wb, crearHojaOfi(ecreditX, hdrsEX, filasEX, 'SUBTOTAL E-CREDIT', totalEX), 'E-CREDIT');
+
+      const hdrsOX = ["FECHA","REFERENCIA","IMEI","CÉDULA","NOMBRE","VS","VS EFECT.(90%)","CTA SISTEMA","TIPO","COSTO","DESEMBOLSO","PAGO MOVISIM"];
+      const filasOX = omecreditX.map(v => [v.fecha, v.ref, v.imei||'', v.cedula||'', v.nombre||'', v.vs, v.vsEf, v.cuotaSistema, v.tipo||'', v.costo, Math.round(v.desembolso), Math.round(v.pagoMovisim)]);
+      XLSX.utils.book_append_sheet(wb, crearHojaOfi(omecreditX, hdrsOX, filasOX, 'SUBTOTAL OME-CREDIT', totalOX), 'OME-CREDIT');
+
+      const wsRX = XLSX.utils.aoa_to_sheet([
+        ['RESUMEN OFICINA'],
+        [''],
+        ['Financiera', 'Ventas', 'Total Pago MOVISIM'],
+        ['E-CREDIT', ecreditX.length, Math.round(totalEX)],
+        ['OME-CREDIT', omecreditX.length, Math.round(totalOX)],
+        ['TOTAL GENERAL', ventas.length, Math.round(totalGX)]
+      ]);
+      XLSX.utils.book_append_sheet(wb, wsRX, 'Resumen');
     }
 
     XLSX.writeFile(wb, `Liquidacion_${tipo}_${new Date().toISOString().split('T')[0]}.xlsx`);
@@ -6979,63 +7016,158 @@ function generarReporteLiquidacion(tipo, formato) {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
-    const colores = { oficina: [29,78,216], paola: [124,58,237], shaid: [180,83,9] };
-    const color = colores[tipo] || [26,26,46];
+    if(tipo === 'oficina') {
+      // OFICINA PDF: mismo formato exacto que generarReporteIphone — dos secciones con colores
+      const calcOfi = v => {
+        const esOme = v.financiera === 'OME-CREDIT';
+        const vsEf = esOme ? Math.round(v.vs * 0.9) : v.vs;
+        const desc = esOme ? 300000 : 250000;
+        const desembolso = vsEf - v.cuotaSistema;
+        const pagoMovisim = v.tipo === 'MIO' ? desembolso - desc : desembolso - v.costo - desc;
+        return { ...v, vsEf, desembolso, pagoMovisim };
+      };
+      const ecredit   = ventas.filter(v => v.financiera === 'E-CREDIT').map(calcOfi);
+      const omecredit = ventas.filter(v => v.financiera === 'OME-CREDIT').map(calcOfi);
+      const totalE = ecredit.reduce((s,v) => s + v.pagoMovisim, 0);
+      const totalO = omecredit.reduce((s,v) => s + v.pagoMovisim, 0);
+      const totalG = totalE + totalO;
 
-    doc.setFillColor(...color);
-    doc.rect(0,0,297,18,'F');
-    doc.setTextColor(255,255,255);
-    doc.setFontSize(13);
-    doc.setFont('helvetica','bold');
-    doc.text(titulo.toUpperCase(), 148, 10, {align:'center'});
-    doc.setFontSize(8);
-    doc.setFont('helvetica','normal');
-    doc.text(`Generado: ${hoy}  |  Período: ${periodo}  |  ${ventas.length} ventas`, 148, 15, {align:'center'});
-    doc.setTextColor(0,0,0);
+      // Encabezado principal
+      doc.setFillColor(26, 26, 46);
+      doc.rect(0, 0, 297, 18, 'F');
+      doc.setTextColor(255,255,255);
+      doc.setFontSize(13);
+      doc.setFont('helvetica','bold');
+      doc.text('REPORTE IPHONES PENDIENTES DE PAGO — JOSE CAMARGO', 148, 10, {align:'center'});
+      doc.setFontSize(8);
+      doc.setFont('helvetica','normal');
+      doc.text(`Generado: ${hoy}  |  Período: ${periodo}  |  E-CREDIT descuenta $250.000  |  OME-CREDIT descuenta $300.000 sobre VS×90%`, 148, 15, {align:'center'});
+      doc.setTextColor(0,0,0);
+      let y = 24;
 
-    let cols, rows, foot;
-    if(tipo === 'paola') {
-      // PDF Paola: Nombre, Ref, VS, Cuota inicial, Bruto Paola, -140k, -4x1000, Lo que manda
-      cols = [
-        {header:'NOMBRE',dataKey:'n'},{header:'REFERENCIA',dataKey:'r'},
-        {header:'VS',dataKey:'vs'},{header:'CUOTA INICIAL',dataKey:'ci'},
-        {header:'LO QUE LE PAGAN A PAOLA',dataKey:'bp'},{header:'− $140.000',dataKey:'cm'},
-        {header:'− 4×1000',dataKey:'tx'},{header:'LO QUE ME MANDA',dataKey:'mp'}
-      ];
-      const totalP = ventas.reduce((s,v) => { const b=(v.vs||0)-(v.cuotaSistema||0); return s+(v.pago_paola_neto||(b-140000-Math.round((b-140000)*0.004))); }, 0);
-      rows = ventas.map(v => {
-        const bruto = (v.vs||0)-(v.cuotaSistema||0);
-        const cuatroXMil = Math.round((bruto-140000)*0.004);
-        const neto = v.pago_paola_neto||(bruto-140000-cuatroXMil);
-        return {n:v.nombre||'',r:v.ref,vs:fmt(v.vs||0),ci:fmt(v.cuotaInicial||0),bp:fmt(bruto),cm:'−$140.000',tx:'−'+fmt(cuatroXMil),mp:fmt(neto)};
-      });
-      foot = [['','','','','','','TOTAL LO QUE ME MANDA PAOLA:',fmt(totalP)]];
-    } else if(tipo === 'shaid') {
-      // PDF Shaid: Nombre, Ref, Financiera, Costo equipo, +50.000, Lo que le pago
-      cols = [
-        {header:'NOMBRE',dataKey:'n'},{header:'REFERENCIA',dataKey:'r'},
-        {header:'FINANCIERA',dataKey:'fi'},{header:'COSTO EQUIPO (SHAID)',dataKey:'cs'},
-        {header:'+ $50.000',dataKey:'mg'},{header:'LE PAGO A SHAID',dataKey:'ps'}
-      ];
-      const totalPago = ventas.reduce((s,v) => s + (v.pago_a_shaid||0), 0);
-      rows = ventas.map(v => ({n:v.nombre||'',r:v.ref,fi:v.financiera,cs:fmt(v.shaid_costo||0),mg:'+$50.000',ps:fmt(v.pago_a_shaid||0)}));
-      foot = [['','','','','TOTAL LE PAGO A SHAID:',fmt(totalPago)]];
+      // Sección E-CREDIT (azul)
+      if(ecredit.length > 0) {
+        doc.setFillColor(26, 46, 86);
+        doc.rect(10, y, 277, 7, 'F');
+        doc.setTextColor(255,255,255);
+        doc.setFontSize(10);
+        doc.setFont('helvetica','bold');
+        doc.text(`💳  E-CREDIT (${ecredit.length} ventas)`, 14, y+5);
+        doc.setTextColor(0,0,0);
+        y += 8;
+
+        doc.autoTable({
+          startY: y,
+          head: [["FECHA","REFERENCIA","IMEI","CÉDULA","NOMBRE","VS","CTA SIS.","TIPO","COSTO","DESEMBOLSO","PAGO MOVISIM"]],
+          body: [
+            ...ecredit.map(v => [v.fecha, v.ref, v.imei||'', v.cedula||'—', v.nombre||'—',
+              fmt(v.vs), fmt(v.cuotaSistema), v.tipo||'', fmt(v.costo), fmt(v.desembolso),
+              { content: fmt(v.pagoMovisim), styles: { textColor: v.pagoMovisim < 0 ? [220,38,38] : [22,101,52], fontStyle:'bold' }}]),
+            [{ content: 'SUBTOTAL E-CREDIT', colSpan: 10, styles: { halign:'right', fontStyle:'bold', fillColor:[26,46,86], textColor:[255,255,255] }},
+             { content: fmt(totalE), styles: { fontStyle:'bold', fillColor:[26,46,86], textColor: totalE<0?[252,165,165]:[255,255,255] }}]
+          ],
+          styles: { fontSize: 7, cellPadding: 1.5, halign:'center' },
+          headStyles: { fillColor:[46,56,86], textColor:[255,255,255], fontStyle:'bold', fontSize:7 },
+          alternateRowStyles: { fillColor:[242,242,242] },
+          margin: { left:10, right:10 }
+        });
+        y = doc.lastAutoTable.finalY + 8;
+      }
+
+      // Sección OME-CREDIT (verde)
+      if(omecredit.length > 0) {
+        if(y > 160) { doc.addPage(); y = 24; }
+        doc.setFillColor(55, 86, 35);
+        doc.rect(10, y, 277, 7, 'F');
+        doc.setTextColor(255,255,255);
+        doc.setFontSize(10);
+        doc.setFont('helvetica','bold');
+        doc.text(`📱  OME-CREDIT (${omecredit.length} ventas)`, 14, y+5);
+        doc.setTextColor(0,0,0);
+        y += 8;
+
+        doc.autoTable({
+          startY: y,
+          head: [["FECHA","REFERENCIA","IMEI","CÉDULA","NOMBRE","VS","VS(90%)","CTA SIS.","TIPO","COSTO","DESEMBOLSO","PAGO MOVISIM"]],
+          body: [
+            ...omecredit.map(v => [v.fecha, v.ref, v.imei||'', v.cedula||'—', v.nombre||'—',
+              fmt(v.vs), fmt(v.vsEf), fmt(v.cuotaSistema), v.tipo||'', fmt(v.costo), fmt(v.desembolso),
+              { content: fmt(v.pagoMovisim), styles: { textColor: v.pagoMovisim<0?[220,38,38]:[22,101,52], fontStyle:'bold' }}]),
+            [{ content: 'SUBTOTAL OME-CREDIT', colSpan: 11, styles: { halign:'right', fontStyle:'bold', fillColor:[55,86,35], textColor:[255,255,255] }},
+             { content: fmt(totalO), styles: { fontStyle:'bold', fillColor:[55,86,35], textColor: totalO<0?[252,165,165]:[255,255,255] }}]
+          ],
+          styles: { fontSize: 7, cellPadding: 1.5, halign:'center' },
+          headStyles: { fillColor:[55,86,35], textColor:[255,255,255], fontStyle:'bold', fontSize:7 },
+          alternateRowStyles: { fillColor:[242,242,242] },
+          margin: { left:10, right:10 }
+        });
+        y = doc.lastAutoTable.finalY + 6;
+      }
+
+      // TOTAL GENERAL
+      doc.setFillColor(15, 23, 42);
+      doc.rect(10, y, 277, 10, 'F');
+      doc.setTextColor(255,255,255);
+      doc.setFontSize(11);
+      doc.setFont('helvetica','bold');
+      doc.text('TOTAL GENERAL (E-CREDIT + OME-CREDIT):', 14, y+7);
+      doc.setTextColor(totalG < 0 ? 252 : 134, totalG < 0 ? 165 : 239, totalG < 0 ? 165 : 172);
+      doc.text(fmt(totalG), 287, y+7, {align:'right'});
+
     } else {
-      cols = [{header:'FECHA',dataKey:'f'},{header:'REF',dataKey:'r'},{header:'IMEI',dataKey:'i'},{header:'NOMBRE',dataKey:'n'},{header:'FINANCIERA',dataKey:'fi'},{header:'VS',dataKey:'vs'},{header:'CTA SIS',dataKey:'cs'},{header:'TIPO',dataKey:'ti'},{header:'COSTO',dataKey:'co'},{header:'UT.BRUTA',dataKey:'ub'},{header:'UT.NETA',dataKey:'un'}];
-      const totalUt = ventas.reduce((s,v) => s + (v.utilidad_neta||0), 0);
-      rows = ventas.map(v => ({f:v.fecha,r:v.ref,i:v.imei||'',n:v.nombre||'',fi:v.financiera,vs:fmt(v.vs||0),cs:fmt(v.cuotaSistema||0),ti:v.tipo||'',co:fmt(v.costo||0),ub:fmt(v.utilidad_bruta||0),un:fmt(v.utilidad_neta||0)}));
-      foot = [['','','','','','','','','','TOTAL UTILIDAD NETA:',fmt(totalUt)]];
+      // PAOLA y SHAID: encabezado de color único, tabla única
+      const colores = { paola: [124,58,237], shaid: [180,83,9] };
+      const color = colores[tipo] || [26,26,46];
+
+      doc.setFillColor(...color);
+      doc.rect(0,0,297,18,'F');
+      doc.setTextColor(255,255,255);
+      doc.setFontSize(13);
+      doc.setFont('helvetica','bold');
+      doc.text(titulo.toUpperCase(), 148, 10, {align:'center'});
+      doc.setFontSize(8);
+      doc.setFont('helvetica','normal');
+      doc.text(`Generado: ${hoy}  |  Período: ${periodo}  |  ${ventas.length} ventas`, 148, 15, {align:'center'});
+      doc.setTextColor(0,0,0);
+
+      let cols, rows, foot;
+      if(tipo === 'paola') {
+        cols = [
+          {header:'NOMBRE',dataKey:'n'},{header:'REFERENCIA',dataKey:'r'},
+          {header:'VS',dataKey:'vs'},{header:'CUOTA INICIAL',dataKey:'ci'},
+          {header:'LO QUE LE PAGAN A PAOLA',dataKey:'bp'},{header:'− $140.000',dataKey:'cm'},
+          {header:'− 4×1000',dataKey:'tx'},{header:'LO QUE ME MANDA',dataKey:'mp'}
+        ];
+        const totalP = ventas.reduce((s,v) => { const b=(v.vs||0)-(v.cuotaSistema||0); return s+(v.pago_paola_neto||(b-140000-Math.round((b-140000)*0.004))); }, 0);
+        rows = ventas.map(v => {
+          const bruto = (v.vs||0)-(v.cuotaSistema||0);
+          const cuatroXMil = Math.round((bruto-140000)*0.004);
+          const neto = v.pago_paola_neto||(bruto-140000-cuatroXMil);
+          return {n:v.nombre||'',r:v.ref,vs:fmt(v.vs||0),ci:fmt(v.cuotaInicial||0),bp:fmt(bruto),cm:'−$140.000',tx:'−'+fmt(cuatroXMil),mp:fmt(neto)};
+        });
+        foot = [['','','','','','','TOTAL LO QUE ME MANDA PAOLA:',fmt(totalP)]];
+      } else {
+        // SHAID
+        cols = [
+          {header:'NOMBRE',dataKey:'n'},{header:'REFERENCIA',dataKey:'r'},
+          {header:'FINANCIERA',dataKey:'fi'},{header:'COSTO EQUIPO (SHAID)',dataKey:'cs'},
+          {header:'+ $50.000',dataKey:'mg'},{header:'LE PAGO A SHAID',dataKey:'ps'}
+        ];
+        const totalPago = ventas.reduce((s,v) => s + (v.pago_a_shaid||0), 0);
+        rows = ventas.map(v => ({n:v.nombre||'',r:v.ref,fi:v.financiera,cs:fmt(v.shaid_costo||0),mg:'+$50.000',ps:fmt(v.pago_a_shaid||0)}));
+        foot = [['','','','','TOTAL LE PAGO A SHAID:',fmt(totalPago)]];
+      }
+
+      doc.autoTable({ columns:cols, body:rows, foot, startY:22,
+        styles:{ fontSize:7, cellPadding:1.5, halign:'center' },
+        headStyles:{ fillColor:color, textColor:[255,255,255], fontStyle:'bold', fontSize:7 },
+        footStyles:{ fillColor:[15,23,42], textColor:[255,255,255], fontStyle:'bold' },
+        alternateRowStyles:{ fillColor:[242,242,242] },
+        margin:{ left:10, right:10 }
+      });
     }
 
-    doc.autoTable({ columns:cols, body:rows, foot, startY:22,
-      styles:{ fontSize:7, cellPadding:1.5, halign:'center' },
-      headStyles:{ fillColor:color, textColor:[255,255,255], fontStyle:'bold', fontSize:7 },
-      footStyles:{ fillColor:[15,23,42], textColor:[255,255,255], fontStyle:'bold' },
-      alternateRowStyles:{ fillColor:[242,242,242] },
-      margin:{ left:10, right:10 }
-    });
-
-    doc.save(`Liquidacion_${tipo}_${new Date().toISOString().split('T')[0]}.pdf`);
+    const blobL = doc.output('blob'); const urlL = URL.createObjectURL(blobL); window.open(urlL, '_blank');
     mostrarToastVerde('✅ PDF descargado');
   }
 }
@@ -7703,7 +7835,7 @@ async function generarReporteUtilIphone(formato) {
       headStyles: { fillColor: [26,26,46] },
       footStyles: { fillColor: [220,252,231], textColor: [21,128,61], fontStyle: 'bold' }
     });
-    doc.save('Utilidades_iPhone.pdf');
+    const blobU = doc.output('blob'); const urlU = URL.createObjectURL(blobU); window.open(urlU, '_blank');
   }
 }
 
@@ -9831,7 +9963,7 @@ async function exportarDetalleVentas(formato) {
       });
       y = doc.lastAutoTable.finalY + 8;
     });
-    doc.save(`Ventas_Detalle_${desde}_${hasta}.pdf`);
+    const blobV = doc.output('blob'); const urlV = URL.createObjectURL(blobV); window.open(urlV, '_blank');
   }
 }
 
