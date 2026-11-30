@@ -7367,8 +7367,8 @@ function renderTabla(hoja) {
   document.getElementById('tablas-contenido').innerHTML = html;
 }
 
-// ── Fórmulas Payjoy ──
-function calcPayjoy(costo, inicialManual, cfg) {
+// ── Fórmulas Payjoy (tabla de precios) ──
+function calcPayjoyTabla(costo, inicialManual, cfg) {
   const gan = cfg?.ganancia || 350000;
   const pct = cfg?.porcentaje || 0.30;
   const redond = cfg?.redondeo || 10000;
@@ -7430,7 +7430,7 @@ async function renderTablaPayjoy() {
     </thead><tbody>`;
 
   telefonos.forEach((t, i) => {
-    const c = calcPayjoy(t.costo||0, t.inicialManual||0, cfg);
+    const c = calcPayjoyTabla(t.costo||0, t.inicialManual||0, cfg);
     const ganOk = c.gananciaReal >= cfg.ganancia - 1000;
     html += `<tr style="background:${i%2===0?'white':'#f0fdf4'};border-bottom:1px solid #e2e8f0;">
       <td style="padding:6px 5px;font-weight:700;font-size:10px;">${t.nombre||''}</td>
@@ -7552,7 +7552,7 @@ async function renderTablaConsultaPayjoy() {
     </thead><tbody>`;
 
   telefonos.forEach((t, i) => {
-    const c = calcPayjoy(t.costo||0, t.inicialManual||0, cfg);
+    const c = calcPayjoyTabla(t.costo||0, t.inicialManual||0, cfg);
     html += `<tr style="background:${i%2===0?'white':'#f0fdf4'};border-bottom:1px solid #e2e8f0;">
       <td style="padding:7px 5px;font-weight:800;font-size:11px;">${t.nombre||''}</td>
       <td style="padding:7px 5px;text-align:center;color:#0369a1;font-weight:900;font-size:12px;">${fmt(c.vs)}</td>
@@ -7588,7 +7588,7 @@ async function renderTablaConsultaPayjoy() {
 
   // Reemplazar placeholder con opciones del select (evita template literal anidado)
   const opcionesHtml = telefonos.map(t => {
-    const c2 = calcPayjoy(t.costo || 0, t.inicialManual || 0, cfg);
+    const c2 = calcPayjoyTabla(t.costo || 0, t.inicialManual || 0, cfg);
     const nombre = (t.nombre || '').replace(/"/g, '&quot;');
     return '<option value="' + c2.inicial + '|' + c2.cuota + '|' + nombre + '">' + nombre + '</option>';
   }).join('');
