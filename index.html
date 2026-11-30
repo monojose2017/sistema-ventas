@@ -7456,7 +7456,8 @@ async function editarTelefonoPayjoy(id, nombre) {
   const docs = await fbGetAll('preciosPayjoy');
   const t = docs.find(d => d.id === id);
   if(!t) return;
-  const nuevoNombre = prompt('Nombre del teléfono:', t.nombre||nombre) ?? t.nombre||nombre;
+  const _defNombre = t.nombre || nombre;
+  const nuevoNombre = prompt('Nombre del teléfono:', _defNombre) ?? _defNombre;
   const nuevoCosto = prompt('Costo ($):', t.costo||0);
   if(nuevoCosto === null) return;
   const costo = parseInt((nuevoCosto+'').replace(/[^0-9]/g,''));
@@ -7574,10 +7575,7 @@ async function renderTablaConsultaPayjoy() {
       <select id="pj-sel-telefono" onchange="calcExcesoPayjoy()"
         style="width:100%;padding:8px;border:2px solid #e2e8f0;border-radius:8px;font-size:12px;background:white;">
         <option value="">— Selecciona el teléfono —</option>
-        ${telefonos.map(t => {
-          const c2 = calcPayjoy(t.costo||0, t.inicialManual||0, cfg);
-          return `<option value="${c2.inicial}|${c2.cuota}|${t.nombre||''}">${t.nombre||''}</option>`;
-        }).join('')}
+        OPCIONES_PLACEHOLDER
       </select>
     </div>
     <div style="margin-bottom:8px;">
@@ -7587,6 +7585,14 @@ async function renderTablaConsultaPayjoy() {
     </div>
     <div id="pj-exceso-result" style="margin-top:4px;display:none;"></div>
   </div>`;
+
+  // Reemplazar placeholder con opciones del select (evita template literal anidado)
+  const opcionesHtml = telefonos.map(t => {
+    const c2 = calcPayjoy(t.costo || 0, t.inicialManual || 0, cfg);
+    const nombre = (t.nombre || '').replace(/"/g, '&quot;');
+    return '<option value="' + c2.inicial + '|' + c2.cuota + '|' + nombre + '">' + nombre + '</option>';
+  }).join('');
+  html = html.replace('OPCIONES_PLACEHOLDER', opcionesHtml);
 
   document.getElementById('tc-contenido').innerHTML = html;
 }
