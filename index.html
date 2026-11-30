@@ -8462,7 +8462,9 @@ function calcularUtilidad() {
     const pagoPaolaBruto = vs - cuotaSistema;
     const cuatroXMil = Math.round((pagoPaolaBruto - 140000) * 0.004);
     const pagoPaolaNeto = pagoPaolaBruto - 140000 - cuatroXMil;
-    const utilBruta = cuotaReal + pagoPaolaNeto - costo;
+    const quienCuotaP = esShaid ? (document.getElementById('ci-shaid-quien-cuota')?.value||'YO') : 'YO';
+    const cuotaParaMiP = quienCuotaP === 'SHAID' ? 0 : cuotaReal;
+    const utilBruta = cuotaParaMiP + pagoPaolaNeto - costo;
     const comEnc = (utilBruta - comTrab) * (porcEnc / 100);
     const utilNeta = utilBruta - comTrab - comEnc;
     if(rowPaola) rowPaola.style.display = 'flex';
@@ -8478,7 +8480,7 @@ function calcularUtilidad() {
     document.getElementById('ci-r-com-enc').textContent = fmt(comEnc);
     if(esShaid) {
       const shaidCosto = getNumero('ci-shaid-costo');
-      const quienCuota = document.getElementById('ci-shaid-quien-cuota')?.value || 'YO';
+      const quienCuota = quienCuotaP;
       const cuotaShaidRecibio = quienCuota === 'SHAID' ? cuotaReal : 0;
       const pagoAShaid = shaidCosto + 50000 - cuotaShaidRecibio;
       const gananciaShaid = utilNeta - pagoAShaid;
@@ -8509,11 +8511,13 @@ function calcularUtilidad() {
   } else {
     pagoNetoMovisim = pagoFinanciera - costo - descuentoMovisim;
   }
+  const quienCuotaO = esShaid ? (document.getElementById('ci-shaid-quien-cuota')?.value||'YO') : 'YO';
+  const cuotaParaMiO = quienCuotaO === 'SHAID' ? 0 : cuotaReal;
   let utilBruta;
   if(tipo === 'MIO') {
-    utilBruta = cuotaReal + pagoNetoMovisim - costo;
+    utilBruta = cuotaParaMiO + pagoNetoMovisim - costo;
   } else {
-    utilBruta = cuotaReal + pagoNetoMovisim;
+    utilBruta = cuotaParaMiO + pagoNetoMovisim;
   }
   const comEnc = (utilBruta - comTrab) * (porcEnc / 100);
   const utilNeta = utilBruta - comTrab - comEnc;
@@ -8525,7 +8529,7 @@ function calcularUtilidad() {
   document.getElementById('ci-r-com-enc').textContent = fmt(comEnc);
   if(esShaid) {
     const shaidCosto = getNumero('ci-shaid-costo');
-    const quienCuota = document.getElementById('ci-shaid-quien-cuota')?.value || 'YO';
+    const quienCuota = quienCuotaO;
     const cuotaShaidRecibio = quienCuota === 'SHAID' ? cuotaReal : 0;
     const pagoAShaid = shaidCosto + 50000 - cuotaShaidRecibio;
     const gananciaShaid = utilNeta - pagoAShaid;
