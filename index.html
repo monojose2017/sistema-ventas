@@ -3132,41 +3132,11 @@ async function setTablaConsulta(tabla) {
 
     const fmt = n => n ? '$'+Math.round(n).toLocaleString('es-CO') : '-';
 
-    // ── PAYJOY ──
+    // ── PAYJOY ── tabla nueva basada en preciosPayjoy
     if(tabla === 'PAYJOY') {
-      if(!docs.length) {
-        document.getElementById('tc-contenido').innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;">Sin datos aún</div>';
-        if(exportWrap) exportWrap.style.display = 'none';
-        return;
-      }
-      const refs = {};
-      docs.forEach(d => {
-        if(!refs[d.referencia]) refs[d.referencia] = { vs:0, descuento:0 };
-        if(d.valor_sistema) refs[d.referencia].vs = d.valor_sistema;
-        if(d.porcentaje === 'descuento') refs[d.referencia].descuento = d.valor||0;
-        if(d.descuento) refs[d.referencia].descuento = d.descuento;
-      });
-      window._tablaConsultaData = refs;
+      document.getElementById('tc-loading').style.display = 'none';
+      await renderTablaConsultaPayjoy();
       if(exportWrap) exportWrap.style.display = 'block';
-      document.getElementById('tc-contenido').innerHTML = Object.entries(refs)
-        .filter(([,d]) => d.vs || d.descuento)
-        .sort((a,b) => b[0].localeCompare(a[0])).map(([ref, d]) => `
-        <div style="background:white;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.07);">
-          <div style="font-weight:800;font-size:14px;color:${color};margin-bottom:10px;">${ref}</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-            <div style="background:#ede9fe;border-radius:8px;padding:10px;text-align:center;">
-              <div style="font-size:11px;color:#5b21b6;font-weight:700;">Valor Sistema</div>
-              <div style="font-size:16px;font-weight:900;color:#5b21b6;">${fmt(d.vs)}</div>
-            </div>
-            <div style="background:#fee2e2;border-radius:8px;padding:10px;text-align:center;">
-              <div style="font-size:11px;color:#dc2626;font-weight:700;">Descuento</div>
-              <div style="font-size:16px;font-weight:900;color:#dc2626;">-${fmt(d.descuento)}</div>
-            </div>
-          </div>
-          <div style="background:#f0fdf4;border-radius:8px;padding:8px;text-align:center;font-size:13px;color:#15803d;font-weight:700;">
-            Al valor del sistema réstale ${fmt(d.descuento)}
-          </div>
-        </div>`).join('');
       return;
     }
 
@@ -7192,7 +7162,51 @@ async function inicializarTabla() {
   if(btn) { btn.textContent = '⏳ Creando...'; btn.disabled = true; }
 
   try {
-    // Obtener referencias de OFICINA
+    // PAYJOY: sembrar los 29 teléfonos predefinidos en preciosPayjoy
+    if(hoja === 'PAYJOY') {
+      const TELEFONOS_PAYJOY = [
+        { nombre:'Samsung A07 128GB',          marca:'Samsung', costo:460000 },
+        { nombre:'Samsung A17 128GB',          marca:'Samsung', costo:550000 },
+        { nombre:'Samsung A17 256GB',          marca:'Samsung', costo:760000 },
+        { nombre:'Samsung A37 5G 128GB',       marca:'Samsung', costo:850000 },
+        { nombre:'Samsung A37 5G 256GB',       marca:'Samsung', costo:1170000 },
+        { nombre:'Samsung A57 5G 256GB',       marca:'Samsung', costo:1620000 },
+        { nombre:'Tecno Go 3 128GB',           marca:'Tecno',   costo:440000 },
+        { nombre:'Tecno Spark 50 256GB',       marca:'Tecno',   costo:630000 },
+        { nombre:'Tecno Camon 50 Pro 256GB',   marca:'Tecno',   costo:1180000 },
+        { nombre:'Infinix Hot 70 256GB',       marca:'Infinix', costo:630000 },
+        { nombre:'Infinix Hot 70 Pro 5G 256GB',marca:'Infinix', costo:1000000 },
+        { nombre:'Infinix Note 60 Pro 5G 256GB',marca:'Infinix',costo:1300000 },
+        { nombre:'Redmi 17 4+128',             marca:'Redmi',   costo:510000 },
+        { nombre:'Redmi 17 6+256',             marca:'Redmi',   costo:665000 },
+        { nombre:'Redmi Note 17 4G 4+128',     marca:'Redmi',   costo:595000 },
+        { nombre:'Redmi Note 15 4G 6+128',     marca:'Redmi',   costo:650000 },
+        { nombre:'Redmi Note 17 4G 6+128',     marca:'Redmi',   costo:655000 },
+        { nombre:'Redmi Note 17 6+256',        marca:'Redmi',   costo:715000 },
+        { nombre:'Redmi Note 17 5G 6+128',     marca:'Redmi',   costo:735000 },
+        { nombre:'Redmi Note 15 4G 8+256',     marca:'Redmi',   costo:755000 },
+        { nombre:'Redmi Note 17 Pro 5G 6+128', marca:'Redmi',   costo:915000 },
+        { nombre:'Poco X8 8+256',              marca:'Poco',    costo:995000 },
+        { nombre:'Poco X8 12+256',             marca:'Poco',    costo:1065000 },
+        { nombre:'Redmi Note 17 Pro 5G 6+256', marca:'Redmi',   costo:1150000 },
+        { nombre:'Redmi Note 17 Pro 5G 8+256', marca:'Redmi',   costo:1200000 },
+        { nombre:'Poco X8 Pro 5G 12+512',      marca:'Poco',    costo:1565000 },
+        { nombre:'Honor X5D 256GB',            marca:'Honor',   costo:450000 },
+        { nombre:'Honor X6D 5G 256GB',         marca:'Honor',   costo:640000 },
+        { nombre:'Honor Magic 8 Lite 5G 8+256',marca:'Honor',   costo:1030000 },
+      ];
+      const batch = db.batch();
+      TELEFONOS_PAYJOY.forEach(t => {
+        batch.set(db.collection('preciosPayjoy').doc(), { ...t, inicialManual: 0, activo: true });
+      });
+      await batch.commit();
+      document.getElementById('btn-inicializar-wrap').style.display = 'none';
+      mostrarToastVerde(`✅ ${TELEFONOS_PAYJOY.length} teléfonos Payjoy creados`);
+      await setTablaActual(hoja);
+      return;
+    }
+
+    // Obtener referencias de OFICINA para ALO_CREDIT
     const docs = await fbQuery('precios', 'tabla', '==', 'OFICINA');
     const refs = [...new Set(docs.map(d => d.referencia))].sort().reverse();
 
@@ -7202,18 +7216,10 @@ async function inicializarTabla() {
     for(let i = 0; i < refs.length; i += LOTE) {
       const batch = db.batch();
       refs.slice(i, i+LOTE).forEach(ref => {
-        if(hoja === 'PAYJOY') {
-          batch.set(db.collection('precios').doc(), {
-            tabla: 'PAYJOY', referencia: ref,
-            porcentaje: 'descuento', valor: 0,
-            valor_sistema: 0, descuento: 0
-          });
-        } else {
-          batch.set(db.collection('precios').doc(), {
-            tabla: 'ALO_CREDIT', referencia: ref,
-            porcentaje: 'vs', valor: 0, valor_sistema: 0
-          });
-        }
+        batch.set(db.collection('precios').doc(), {
+          tabla: 'ALO_CREDIT', referencia: ref,
+          porcentaje: 'vs', valor: 0, valor_sistema: 0
+        });
       });
       await batch.commit();
     }
@@ -7240,6 +7246,24 @@ async function setTablaActual(hoja) {
   document.getElementById('tablas-contenido').innerHTML = '';
 
   try {
+    // PAYJOY usa su propia colección
+    if(hoja === 'PAYJOY') {
+      document.getElementById('tablas-loading').style.display = 'none';
+      const payjoyDocs = await fbGetAll('preciosPayjoy').catch(()=>[]);
+      const tels = payjoyDocs.filter(d => d.id !== '__config__' && d.activo !== false);
+      const btnInit = document.getElementById('btn-inicializar-wrap');
+      if(btnInit) {
+        if(!tels.length) {
+          btnInit.style.display = 'block';
+          btnInit.querySelector('button').textContent = '⚡ Inicializar teléfonos Payjoy (29 referencias)';
+        } else {
+          btnInit.style.display = 'none';
+        }
+      }
+      await renderTablaPayjoy();
+      return;
+    }
+
     const docs = await fbQuery('precios', 'tabla', '==', hoja);
 
     // ALO_CREDIT siempre lee de OFICINA
@@ -7343,42 +7367,300 @@ function renderTabla(hoja) {
   document.getElementById('tablas-contenido').innerHTML = html;
 }
 
-function renderTablaPayjoy(data) {
+// ── Fórmulas Payjoy ──
+function calcPayjoy(costo, inicialManual, cfg) {
+  const gan = cfg?.ganancia || 350000;
+  const pct = cfg?.porcentaje || 0.30;
+  const redond = cfg?.redondeo || 10000;
+  const minIni = cfg?.minInicial || 70000;
+  const redUp  = n => Math.ceil(n / redond) * redond;
+  const redNear = n => Math.round(n / redond) * redond;
+  const inicial = inicialManual || Math.max(minIni, redNear(minIni + 0.12 * (costo - 375000)));
+  const vs       = redUp((costo + gan - inicial) / (1 - pct));
+  const cuota    = redNear(vs * pct);
+  const descuento = cuota - inicial;
+  const pagaPayjoy = vs - cuota;
+  const gananciaReal = inicial + pagaPayjoy - costo;
+  return { inicial, vs, cuota, descuento, pagaPayjoy, gananciaReal };
+}
+
+// ── Gerencia: tabla editable de costos Payjoy ──
+async function renderTablaPayjoy() {
   const fmt = n => n ? '$'+Math.round(n).toLocaleString('es-CO') : '-';
-  const rows = data.values.slice(1).filter(r => r[0] && r[0].toString() !== '__ELIMINADO__');
+  let telefonos = [], cfg = { ganancia:350000, porcentaje:0.30, redondeo:10000, minInicial:70000 };
+  try {
+    const docs = await fbGetAll('preciosPayjoy');
+    docs.forEach(d => {
+      if(d.id === '__config__') {
+        cfg = { ganancia: d.ganancia||350000, porcentaje: d.porcentaje||0.30, redondeo: d.redondeo||10000, minInicial: d.minInicial||70000 };
+      } else if(d.activo !== false) {
+        telefonos.push(d);
+      }
+    });
+  } catch(e) {}
 
-  let html = `<div style="overflow-x:auto;">
-    <table style="width:100%;border-collapse:collapse;font-size:12px;">
-      <thead>
-        <tr style="background:#5b21b6;color:white;">
-          <th style="padding:8px;text-align:left;min-width:140px;">Referencia</th>
-          <th style="padding:8px;text-align:center;min-width:100px;">Valor Sistema</th>
-          <th style="padding:8px;text-align:center;min-width:90px;">Descuento</th>
-          <th style="padding:8px;text-align:center;min-width:60px;">✏️</th>
-        </tr>
-      </thead><tbody>`;
+  const MARCAS = ['Samsung','Tecno','Infinix','Redmi','Poco','Honor','Oppo','Otro'];
+  const orden = t => { const m = MARCAS.indexOf(t.marca||'Otro'); return (m<0?99:m)*10000 + (t.nombre||'').charCodeAt(0); };
+  telefonos.sort((a,b) => orden(a)-orden(b));
 
-  rows.forEach((row, i) => {
-    const ref = row[0]?.toString()||'';
-    const vsDocs = data.docs?.filter(d => d.referencia === ref);
-    const vs = vsDocs?.find(d => d.valor_sistema)?.valor_sistema || 0;
-    const desc = vsDocs?.find(d => d.descuento)?.descuento || row[1] || 0;
-    html += `<tr style="background:${i%2===0?'white':'#f8fafc'};border-bottom:1px solid #e2e8f0;">
-      <td style="padding:8px;font-weight:700;font-size:11px;">${ref}</td>
-      <td style="padding:8px;text-align:center;color:#0369a1;font-weight:700;">${fmt(vs)}</td>
-      <td style="padding:8px;text-align:center;color:#dc2626;font-weight:700;">${fmt(desc)}</td>
-      <td style="padding:8px;text-align:center;">
-        <button onclick="abrirEditarFila('PAYJOY',${i+1},'${ref.replace(/'/g,"\\'")}')" 
-          style="padding:4px 8px;background:#5b21b6;color:white;border:none;border-radius:6px;cursor:pointer;font-size:11px;">✏️</button>
-        <button onclick="confirmarEliminarFilaTabla('PAYJOY',${i+1},'${ref.replace(/'/g,"\\'")}')"
-          style="padding:4px 8px;background:#dc2626;color:white;border:none;border-radius:6px;cursor:pointer;font-size:11px;margin-left:4px;">🗑️</button>
+  let html = `
+  <div style="background:#f0fdf4;border-radius:10px;padding:12px;margin-bottom:14px;font-size:12px;">
+    <div style="font-weight:800;color:#15803d;margin-bottom:8px;">⚙️ Parámetros globales</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>Ganancia objetivo: <b>${fmt(cfg.ganancia)}</b></div>
+      <div>Cuota Payjoy: <b>${Math.round(cfg.porcentaje*100)}%</b></div>
+      <div>Inicial mínima: <b>${fmt(cfg.minInicial)}</b></div>
+      <div>Redondeo: <b>${fmt(cfg.redondeo)}</b></div>
+    </div>
+    <button onclick="editarConfigPayjoy()" style="margin-top:8px;padding:6px 14px;background:#15803d;color:white;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">✏️ Editar parámetros</button>
+  </div>
+  <div style="overflow-x:auto;">
+  <table style="width:100%;border-collapse:collapse;font-size:11px;">
+    <thead>
+      <tr style="background:#15803d;color:white;font-size:10px;">
+        <th style="padding:7px 5px;text-align:left;min-width:130px;">Teléfono</th>
+        <th style="padding:7px 5px;text-align:center;min-width:70px;background:#0369a1;">① VS</th>
+        <th style="padding:7px 5px;text-align:center;min-width:70px;background:#d97706;">② Cuota 30%</th>
+        <th style="padding:7px 5px;text-align:center;min-width:65px;background:#7c3aed;">③ Descuento</th>
+        <th style="padding:7px 5px;text-align:center;min-width:65px;background:#15803d;">④ Cliente paga</th>
+        <th style="padding:7px 5px;text-align:center;min-width:60px;background:#374151;">Costo</th>
+        <th style="padding:7px 5px;text-align:center;min-width:60px;background:#374151;">Ganancia</th>
+        <th style="padding:7px 5px;text-align:center;min-width:40px;">✏️</th>
+      </tr>
+    </thead><tbody>`;
+
+  telefonos.forEach((t, i) => {
+    const c = calcPayjoy(t.costo||0, t.inicialManual||0, cfg);
+    const ganOk = c.gananciaReal >= cfg.ganancia - 1000;
+    html += `<tr style="background:${i%2===0?'white':'#f0fdf4'};border-bottom:1px solid #e2e8f0;">
+      <td style="padding:6px 5px;font-weight:700;font-size:10px;">${t.nombre||''}</td>
+      <td style="padding:6px 5px;text-align:center;color:#0369a1;font-weight:800;">${fmt(c.vs)}</td>
+      <td style="padding:6px 5px;text-align:center;color:#d97706;font-weight:800;">${fmt(c.cuota)}</td>
+      <td style="padding:6px 5px;text-align:center;color:#7c3aed;font-weight:700;">${fmt(c.descuento)}</td>
+      <td style="padding:6px 5px;text-align:center;color:#15803d;font-weight:800;">${fmt(c.inicial)}</td>
+      <td style="padding:6px 5px;text-align:center;color:#374151;font-weight:700;">${fmt(t.costo)}</td>
+      <td style="padding:6px 5px;text-align:center;font-weight:800;color:${ganOk?'#16a34a':'#dc2626'};">${fmt(c.gananciaReal)}</td>
+      <td style="padding:6px 5px;text-align:center;">
+        <button onclick="editarTelefonoPayjoy('${(t.id||'').replace(/'/g,"\\'")}','${(t.nombre||'').replace(/'/g,"\\'")}')"
+          style="padding:3px 7px;background:#15803d;color:white;border:none;border-radius:6px;cursor:pointer;font-size:10px;">✏️</button>
       </td>
     </tr>`;
   });
 
   html += `</tbody></table></div>
-    <button onclick="abrirAgregarFila('PAYJOY')" style="width:100%;margin-top:14px;padding:12px;background:#15803d;color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;">+ Agregar referencia</button>`;
+  <button onclick="agregarTelefonoPayjoy()" style="width:100%;margin-top:12px;padding:12px;background:#0369a1;color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;">+ Agregar teléfono</button>`;
   document.getElementById('tablas-contenido').innerHTML = html;
+}
+
+async function editarTelefonoPayjoy(id, nombre) {
+  const docs = await fbGetAll('preciosPayjoy');
+  const t = docs.find(d => d.id === id);
+  if(!t) return;
+  const nuevoNombre = prompt('Nombre del teléfono:', t.nombre||nombre) ?? t.nombre||nombre;
+  const nuevoCosto = prompt('Costo ($):', t.costo||0);
+  if(nuevoCosto === null) return;
+  const costo = parseInt((nuevoCosto+'').replace(/[^0-9]/g,''));
+  if(isNaN(costo)||costo<=0) { alert('⚠️ Costo inválido'); return; }
+  const inicialManualStr = prompt('Inicial manual (dejar en 0 para automática):', t.inicialManual||0);
+  const inicialManual = parseInt((inicialManualStr+'').replace(/[^0-9]/g,''))||0;
+  try {
+    await fbUpdate('preciosPayjoy', id, { nombre: nuevoNombre, costo, inicialManual, activo: true });
+    mostrarToastVerde('✅ Teléfono actualizado');
+    await setTablaActual('PAYJOY');
+  } catch(e) { alert('❌ Error: '+e.message); }
+}
+
+async function agregarTelefonoPayjoy() {
+  const nombre = prompt('Nombre del teléfono (ej: Samsung A07 128GB):');
+  if(!nombre) return;
+  const marcas = ['Samsung','Tecno','Infinix','Redmi','Poco','Honor','Oppo','Otro'];
+  const marca = prompt('Marca ('+marcas.join('/')+'):', 'Samsung') || 'Otro';
+  const costoStr = prompt('Costo ($):');
+  if(!costoStr) return;
+  const costo = parseInt(costoStr.replace(/[^0-9]/g,''));
+  if(!costo) { alert('⚠️ Costo inválido'); return; }
+  try {
+    await fbAdd('preciosPayjoy', { nombre, marca, costo, inicialManual:0, activo:true });
+    mostrarToastVerde('✅ Teléfono agregado');
+    await setTablaActual('PAYJOY');
+  } catch(e) { alert('❌ Error: '+e.message); }
+}
+
+async function editarConfigPayjoy() {
+  const docs = await fbGetAll('preciosPayjoy');
+  const cfg = docs.find(d => d.id === '__config__') || {};
+  const gan = prompt('Ganancia objetivo ($):', cfg.ganancia||350000);
+  if(gan===null) return;
+  const pct = prompt('Porcentaje cuota Payjoy (ej: 0.30 para 30%):', cfg.porcentaje||0.30);
+  if(pct===null) return;
+  const minIni = prompt('Inicial mínima ($):', cfg.minInicial||70000);
+  if(minIni===null) return;
+  const data = { ganancia: parseInt(gan)||350000, porcentaje: parseFloat(pct)||0.30, redondeo:10000, minInicial: parseInt(minIni)||70000 };
+  try {
+    if(cfg.id) {
+      await fbUpdate('preciosPayjoy', cfg.id, data);
+    } else {
+      await fbAdd('preciosPayjoy', { ...data, id: '__config__' });
+    }
+    mostrarToastVerde('✅ Parámetros actualizados');
+    await setTablaActual('PAYJOY');
+  } catch(e) { alert('❌ Error: '+e.message); }
+}
+
+// ── Empleadas: tabla solo lectura de Payjoy ──
+async function renderTablaConsultaPayjoy() {
+  const fmt = n => '$'+Math.round(n).toLocaleString('es-CO');
+  let telefonos = [], cfg = { ganancia:350000, porcentaje:0.30, redondeo:10000, minInicial:70000 };
+  try {
+    const docs = await fbGetAll('preciosPayjoy');
+    docs.forEach(d => {
+      if(d.id === '__config__') {
+        cfg = { ganancia: d.ganancia||350000, porcentaje: d.porcentaje||0.30, redondeo: d.redondeo||10000, minInicial: d.minInicial||70000 };
+      } else if(d.activo !== false) {
+        telefonos.push(d);
+      }
+    });
+  } catch(e) {}
+
+  if(!telefonos.length) {
+    document.getElementById('tc-contenido').innerHTML = '<div style="text-align:center;color:#64748b;padding:30px;">Sin datos aún. El administrador debe agregar los teléfonos.</div>';
+    return;
+  }
+
+  const MARCAS = ['Samsung','Tecno','Infinix','Redmi','Poco','Honor','Oppo','Otro'];
+  const orden = t => { const m = MARCAS.indexOf(t.marca||'Otro'); return (m<0?99:m)*10000 + (t.nombre||'').charCodeAt(0); };
+  telefonos.sort((a,b) => orden(a)-orden(b));
+
+  // Instrucción fija
+  let html = `
+  <div style="background:#1a1a2e;border-radius:10px;padding:12px;margin-bottom:12px;">
+    <div style="color:white;font-weight:800;font-size:13px;margin-bottom:4px;">📋 CREDY CARIBE — TABLA PAYJOY</div>
+    <div style="color:#94a3b8;font-size:11px;">① Ingresa el <b style="color:#60a5fa;">Valor Sistema</b> en Payjoy · ② Escribe a mano la <b style="color:#fb923c;">Cuota (30%)</b> · ③ Cobra al cliente la columna <b style="color:#4ade80;">④ Cliente paga</b></div>
+  </div>
+  <div style="overflow-x:auto;">
+  <table style="width:100%;border-collapse:collapse;font-size:11px;" id="tabla-payjoy-emp">
+    <thead>
+      <tr style="font-size:10px;">
+        <th style="padding:8px 5px;background:#1a1a2e;color:white;text-align:left;min-width:130px;">TELÉFONO</th>
+        <th style="padding:8px 5px;background:#0369a1;color:white;text-align:center;min-width:70px;">① VALOR<br>SISTEMA</th>
+        <th style="padding:8px 5px;background:#d97706;color:white;text-align:center;min-width:70px;">② CUOTA<br>PAYJOY (30%)</th>
+        <th style="padding:8px 5px;background:#7c3aed;color:white;text-align:center;min-width:65px;">③ DESCUENTO<br>AL CLIENTE</th>
+        <th style="padding:8px 5px;background:#15803d;color:white;text-align:center;min-width:65px;">④ CLIENTE<br>PAGA</th>
+        <th style="padding:8px 5px;background:#dc2626;color:white;text-align:center;min-width:70px;">SI PAYJOY<br>SUGIERE MÁS DE...</th>
+      </tr>
+    </thead><tbody>`;
+
+  telefonos.forEach((t, i) => {
+    const c = calcPayjoy(t.costo||0, t.inicialManual||0, cfg);
+    html += `<tr style="background:${i%2===0?'white':'#f0fdf4'};border-bottom:1px solid #e2e8f0;">
+      <td style="padding:7px 5px;font-weight:800;font-size:11px;">${t.nombre||''}</td>
+      <td style="padding:7px 5px;text-align:center;color:#0369a1;font-weight:900;font-size:12px;">${fmt(c.vs)}</td>
+      <td style="padding:7px 5px;text-align:center;color:#d97706;font-weight:900;font-size:12px;">${fmt(c.cuota)}</td>
+      <td style="padding:7px 5px;text-align:center;color:#7c3aed;font-weight:700;">${fmt(c.descuento)}</td>
+      <td style="padding:7px 5px;text-align:center;color:#15803d;font-weight:900;font-size:12px;">${fmt(c.inicial)}</td>
+      <td style="padding:7px 5px;text-align:center;background:#fee2e2;color:#dc2626;font-weight:800;">${fmt(c.cuota)}</td>
+    </tr>`;
+  });
+
+  html += `</tbody></table></div>
+  <div style="margin-top:12px;background:#fef3c7;border-radius:10px;padding:10px;font-size:11px;color:#92400e;">
+    <b>⚠️ Si Payjoy sugiere más que la columna roja:</b> el cliente paga ④ + el exceso. Si el exceso supera $100.000, avísale a José antes de continuar.
+  </div>
+  <div style="margin-top:10px;background:#f8fafc;border-radius:12px;padding:12px;">
+    <div style="font-size:13px;font-weight:800;color:#374151;margin-bottom:10px;">🧮 Payjoy sugiere una cuota diferente...</div>
+    <div style="font-size:11px;color:#64748b;margin-bottom:10px;">Cuando Payjoy muestra una cuota distinta a la tabla, usa esto para saber cuánto cobra el cliente.</div>
+    <div style="margin-bottom:8px;">
+      <label style="font-size:11px;font-weight:700;color:#374151;display:block;margin-bottom:4px;">1. ¿Cuál teléfono?</label>
+      <select id="pj-sel-telefono" onchange="calcExcesoPayjoy()"
+        style="width:100%;padding:8px;border:2px solid #e2e8f0;border-radius:8px;font-size:12px;background:white;">
+        <option value="">— Selecciona el teléfono —</option>
+        ${telefonos.map(t => {
+          const c2 = calcPayjoy(t.costo||0, t.inicialManual||0, cfg);
+          return `<option value="${c2.inicial}|${c2.cuota}|${t.nombre||''}">${t.nombre||''}</option>`;
+        }).join('')}
+      </select>
+    </div>
+    <div style="margin-bottom:8px;">
+      <label style="font-size:11px;font-weight:700;color:#374151;display:block;margin-bottom:4px;">2. ¿Cuánto sugiere Payjoy de cuota?</label>
+      <input type="tel" id="pj-sugerida" placeholder="Ej: 320000" oninput="calcExcesoPayjoy()"
+        style="width:100%;box-sizing:border-box;padding:10px;border:2px solid #e2e8f0;border-radius:8px;font-size:14px;font-weight:700;">
+    </div>
+    <div id="pj-exceso-result" style="margin-top:4px;display:none;"></div>
+  </div>`;
+
+  document.getElementById('tc-contenido').innerHTML = html;
+}
+
+function calcExcesoPayjoy() {
+  const fmt = n => '$' + Math.round(n).toLocaleString('es-CO');
+  const res = document.getElementById('pj-exceso-result');
+  if(!res) return;
+
+  const sel = document.getElementById('pj-sel-telefono');
+  const inp = document.getElementById('pj-sugerida');
+  if(!sel || !inp) return;
+
+  const partes = (sel.value||'').split('|');
+  const clientePaga  = parseInt(partes[0])||0;   // ④ inicial = lo que paga el cliente
+  const cuotaTabla   = parseInt(partes[1])||0;   // ② cuota 30% de nuestra tabla
+  const nomTel       = partes[2]||'';
+  const cuotaSugerida = parseInt((inp.value||'').replace(/[^0-9]/g,''))||0;
+
+  if(!sel.value || !cuotaSugerida) {
+    res.style.display = 'none';
+    return;
+  }
+
+  res.style.display = 'block';
+
+  const exceso = cuotaSugerida - cuotaTabla;
+
+  if(exceso <= 0) {
+    // Payjoy sugiere igual o menos → cliente paga normal
+    res.innerHTML = `
+    <div style="background:#dcfce7;border-radius:10px;padding:12px;">
+      <div style="font-size:13px;font-weight:800;color:#15803d;">✅ Todo bien — cobra normal</div>
+      <div style="margin-top:6px;font-size:12px;color:#166534;">
+        Payjoy sugiere igual o menos que la tabla.<br>
+        <b>Cliente paga: <span style="font-size:16px;">${fmt(clientePaga)}</span></b>
+      </div>
+    </div>`;
+    return;
+  }
+
+  // Hay exceso — cliente debe pagar más
+  const totalCliente = clientePaga + exceso;
+  const avisar = exceso > 100000;
+
+  res.innerHTML = `
+  <div style="background:${avisar?'#fee2e2':'#fef3c7'};border-radius:10px;padding:12px;">
+    <div style="font-size:13px;font-weight:800;color:${avisar?'#dc2626':'#92400e'};">
+      ${avisar ? '🚨 AVÍSALE A JOSÉ ANTES DE CONTINUAR' : '⚠️ Payjoy sugiere más — ajusta el cobro'}
+    </div>
+    <div style="margin-top:10px;display:grid;gap:6px;font-size:12px;">
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,0,0,0.1);">
+        <span style="color:#64748b;">Teléfono</span>
+        <span style="font-weight:700;">${nomTel}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,0,0,0.1);">
+        <span style="color:#64748b;">Cuota nuestra tabla (30%)</span>
+        <span style="font-weight:700;">${fmt(cuotaTabla)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,0,0,0.1);">
+        <span style="color:#64748b;">Cuota que pide Payjoy</span>
+        <span style="font-weight:700;color:#dc2626;">${fmt(cuotaSugerida)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,0,0,0.1);">
+        <span style="color:#64748b;">Exceso</span>
+        <span style="font-weight:800;color:#dc2626;">+${fmt(exceso)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px;background:rgba(0,0,0,0.08);border-radius:8px;margin-top:4px;">
+        <span style="font-weight:800;font-size:13px;">Cliente paga en total</span>
+        <span style="font-weight:900;font-size:16px;color:${avisar?'#dc2626':'#92400e'};">${fmt(totalCliente)}</span>
+      </div>
+    </div>
+    ${avisar ? `<div style="margin-top:8px;font-size:11px;color:#dc2626;font-weight:700;">El exceso supera $100.000 — llama a José antes de cerrar la venta.</div>` : `<div style="margin-top:8px;font-size:11px;color:#92400e;">Cobra ${fmt(totalCliente)} al cliente: ${fmt(clientePaga)} de inicial + ${fmt(exceso)} de exceso.</div>`}
+  </div>`;
 }
 
 async function renderTablaAloCredit(data) {
