@@ -6928,11 +6928,16 @@ function generarReporteLiquidacion(tipo, formato) {
       const ws_data = [[titulo],[`Generado: ${hoy} | Período: ${periodo}`],[],hdrs,...filas,[],['','','','','','','TOTAL LO QUE ME MANDA PAOLA:',Math.round(total)]];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ws_data), 'Paola');
     } else if(tipo === 'shaid') {
-      // SHAID: Nombre, Ref, Financiera, Costo equipo, +50.000, Lo que le pago
-      hdrs = ['NOMBRE','REFERENCIA','FINANCIERA','COSTO EQUIPO (SHAID)','+ $50.000','LE PAGO A SHAID'];
-      filas = ventas.map(v => [v.nombre||'', v.ref, v.financiera, v.shaid_costo||0, 50000, v.pago_a_shaid||0]);
+      // SHAID: Nombre, Ref, Financiera, Quién recibió inicial, Inicial recibida, Costo equipo, +50.000, Lo que le pago
+      hdrs = ['NOMBRE','REFERENCIA','FINANCIERA','QUIÉN RECIBIÓ INICIAL','INICIAL RECIBIDA','COSTO EQUIPO (SHAID)','+ $50.000','LE PAGO A SHAID'];
+      filas = ventas.map(v => {
+        const quienCuota = v.shaid_quien_cuota || 'YO';
+        const inicialRecibida = quienCuota === 'SHAID' ? (v.cuotaSistema || 0) : 0;
+        const quienLabel = quienCuota === 'SHAID' ? 'SHAID' : 'JOSÉ';
+        return [v.nombre||'', v.ref, v.financiera, quienLabel, inicialRecibida, v.shaid_costo||0, 50000, v.pago_a_shaid||0];
+      });
       const totalPago = ventas.reduce((s,v) => s + (v.pago_a_shaid||0), 0);
-      const ws_data = [[titulo],[`Generado: ${hoy} | Período: ${periodo}`],[],hdrs,...filas,[],['','','','','TOTAL LE PAGO A SHAID:',Math.round(totalPago)]];
+      const ws_data = [[titulo],[`Generado: ${hoy} | Período: ${periodo}`],[],hdrs,...filas,[],['','','','','','','TOTAL LE PAGO A SHAID:',Math.round(totalPago)]];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ws_data), 'Shaid');
     } else {
       // OFICINA EXCEL: dos hojas separadas (E-CREDIT y OME-CREDIT) + Resumen, igual que generarReporteIphone
@@ -7123,12 +7128,17 @@ function generarReporteLiquidacion(tipo, formato) {
         // SHAID
         cols = [
           {header:'NOMBRE',dataKey:'n'},{header:'REFERENCIA',dataKey:'r'},
-          {header:'FINANCIERA',dataKey:'fi'},{header:'COSTO EQUIPO (SHAID)',dataKey:'cs'},
+          {header:'FINANCIERA',dataKey:'fi'},{header:'QUIÉN RECIBIÓ INICIAL',dataKey:'qi'},
+          {header:'INICIAL RECIBIDA',dataKey:'ir'},{header:'COSTO EQUIPO (SHAID)',dataKey:'cs'},
           {header:'+ $50.000',dataKey:'mg'},{header:'LE PAGO A SHAID',dataKey:'ps'}
         ];
         const totalPago = ventas.reduce((s,v) => s + (v.pago_a_shaid||0), 0);
-        rows = ventas.map(v => ({n:v.nombre||'',r:v.ref,fi:v.financiera,cs:fmt(v.shaid_costo||0),mg:'+$50.000',ps:fmt(v.pago_a_shaid||0)}));
-        foot = [['','','','','TOTAL LE PAGO A SHAID:',fmt(totalPago)]];
+        rows = ventas.map(v => {
+          const quienCuota = v.shaid_quien_cuota || 'YO';
+          const inicialRecibida = quienCuota === 'SHAID' ? (v.cuotaSistema || 0) : 0;
+          return {n:v.nombre||'',r:v.ref,fi:v.financiera,qi:quienCuota==='SHAID'?'SHAID':'JOSÉ',ir:inicialRecibida>0?fmt(inicialRecibida):'—',cs:fmt(v.shaid_costo||0),mg:'+$50.000',ps:fmt(v.pago_a_shaid||0)};
+        });
+        foot = [['','','','','','','TOTAL LE PAGO A SHAID:',fmt(totalPago)]];
       }
 
       doc.autoTable({ columns:cols, body:rows, foot, startY:22,
