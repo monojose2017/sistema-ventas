@@ -7284,6 +7284,15 @@ async function setTablaActual(hoja) {
       return;
     }
 
+    if(hoja === 'ET_OFICINA') {
+      document.getElementById('tablas-loading').style.display = 'none';
+      const btnInit = document.getElementById('btn-inicializar-wrap');
+      if(btnInit) btnInit.style.display = 'none';
+      tablaDatos[hoja] = { docs };
+      renderTablaEtOficina(docs);
+      return;
+    }
+
     if(docs.length === 0) {
       document.getElementById('tablas-loading').style.display = 'none';
       const btnInit = document.getElementById('btn-inicializar-wrap');
@@ -7375,6 +7384,265 @@ function renderTabla(hoja) {
     <button onclick="abrirAgregarFila('${hoja}')" style="width:100%;margin-top:14px;padding:12px;background:#15803d;color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;">+ Agregar referencia</button>`;
 
   document.getElementById('tablas-contenido').innerHTML = html;
+}
+
+// ── Tabla ET OFICINA con ganancia en tiempo real ──
+function calcGananciaEtOficina(vs, inicial, porcentaje) {
+  // Ganancia = MOVISIM_pago + Inicial − Costo
+  // MOVISIM_pago = VS*(1-%) − 230000
+  // Ganancia = VS*(1-%) − 230000 + inicial − costo
+  // Aquí la retornamos desde la perspectiva: dado inicial y VS, ganancia = VS*(1-pct) - 230000 + inicial - costo
+  return null; // se calcula inline con costo
+}
+
+function renderTablaEtOficina(docs) {
+  const PORCS = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40];
+  const fmt = n => '$' + Math.round(n).toLocaleString('es-CO');
+  const fmtPct = p => Math.round(p*100) + '%';
+
+  // Agrupar docs por referencia
+  const refs = {};
+  docs.forEach(d => {
+    if(!d.referencia) return;
+    if(!refs[d.referencia]) refs[d.referencia] = { vs: 0, costo: 0, iniciales: {} };
+    if(d.valor_sistema) refs[d.referencia].vs = d.valor_sistema;
+    if(d.costo) refs[d.referencia].costo = d.costo;
+    const p = parseFloat(d.porcentaje);
+    if(!isNaN(p) && p > 0 && p < 1) refs[d.referencia].iniciales[p] = d.valor;
+  });
+
+  // Ordenar por marca luego nombre
+  const MARCAS = ['Honor','Infinix','Poco','Redmi','Samsung','Tecno'];
+  const getMarca = r => MARCAS.find(m => r.toUpperCase().startsWith(m.toUpperCase())) || 'Otro';
+  const refKeys = Object.keys(refs).sort((a,b) => {
+    const ma = getMarca(a), mb = getMarca(b);
+    if(ma !== mb) return MARCAS.indexOf(ma) - MARCAS.indexOf(mb);
+    return a.localeCompare(b);
+  });
+
+  if(!refKeys.length) {
+    document.getElementById('tablas-contenido').innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">Sin datos. Agrega una referencia para empezar.</div>';
+    return;
+  }
+
+  const colStyle = 'padding:7px 6px;text-align:center;min-width:70px;';
+  let html = `
+  <div style="background:#fefce8;border:1.5px solid #ca8a04;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:11px;color:#78350f;">
+    <strong>🧮 Fórmula</strong> — Ganancia = VS×(1−%) − $230.000 + Inicial − Costo<br>
+    <span style="color:#92400e;">Edita VS o cualquier inicial directamente — la ganancia se actualiza al instante. Presiona 💾 para guardar.</span>
+  </div>
+  <div style="overflow-x:auto;">
+  <table style="width:100%;border-collapse:collapse;font-size:11px;">
+    <thead>
+      <tr style="background:#1a1a2e;color:white;font-size:10px;">
+        <th style="padding:8px;text-align:left;min-width:150px;">Referencia</th>
+        <th style="padding:8px;text-align:center;min-width:85px;background:#0369a1;">VS</th>
+        ${PORCS.map(p => `<th style="${colStyle}background:#ca8a04;color:white;">${fmtPct(p)}</th>`).join('')}
+        <th style="padding:8px;text-align:center;min-width:45px;">💾</th>
+      </tr>
+    </thead><tbody>`;
+
+  let marcaActual = '';
+  refKeys.forEach((ref, i) => {
+    const r = refs[ref];
+    const marca = getMarca(ref);
+    if(marca !== marcaActual) {
+      marcaActual = marca;
+      html += `<tr style="background:#1a1a2e;"><td colspan="${2+PORCS.length+1}" style="color:#facc15;font-size:10px;font-weight:800;letter-spacing:2px;padding:5px 8px;text-transform:uppercase;">🏷 ${marca}</td></tr>`;
+    }
+    const bg = i % 2 === 0 ? 'white' : '#fefce8';
+    const refSafe = ref.replace(/'/g,"\\'");
+    const refId0 = `etof_${ref.replace(/[^a-z0-9]/gi,'_')}`;
+    html += `<tr style="background:${bg};border-bottom:1px solid #e2e8f0;">
+      <td style="padding:7px 8px;font-weight:700;font-size:11px;">${ref}</td>
+      <td style="padding:4px 6px;text-align:center;">
+        <input id="${refId0}_vs" type="text" value="${r.vs ? fmt(r.vs) : ''}"
+          oninput="formatMoney(this);calcGanEtOfFila('${refSafe}','${refId0}')"
+          style="width:72px;padding:3px 5px;border:1.5px solid #bfdbfe;border-radius:6px;text-align:center;font-size:10px;font-weight:800;color:#1d4ed8;background:#eff6ff;">
+      </td>`;
+
+    PORCS.forEach(p => {
+      const ini = r.iniciales[p] || 0;
+      const ganancia = r.vs && r.costo ? Math.round(r.vs*(1-p) - 230000 + ini - r.costo) : null;
+      const ganColor = ganancia === null ? '#94a3b8' : ganancia >= 200000 ? '#15803d' : ganancia >= 0 ? '#d97706' : '#dc2626';
+      const ganTxt = ganancia === null ? '—' : fmt(ganancia);
+      const refId = `${refId0}_${Math.round(p*100)}`;
+      html += `<td style="${colStyle}">
+        <input id="${refId}_ini" type="text" value="${ini ? fmt(ini) : ''}"
+          oninput="formatMoney(this);calcGanEtOfFila('${refSafe}','${refId0}')"
+          style="width:65px;padding:3px 5px;border:1.5px solid #e2e8f0;border-radius:6px;text-align:center;font-size:10px;font-weight:700;color:#0891b2;">
+        <div id="${refId}_gan" style="font-size:9px;font-weight:800;color:${ganColor};margin-top:2px;">${ganTxt}</div>
+      </td>`;
+    });
+
+    html += `<td style="padding:7px 6px;text-align:center;">
+      <button onclick="guardarFilaEtOficina('${refSafe}','${refId0}')"
+        style="padding:5px 8px;background:#15803d;color:white;border:none;border-radius:6px;cursor:pointer;font-size:11px;">💾</button>
+    </td></tr>`;
+  });
+
+  html += `</tbody></table></div>
+  <button onclick="abrirAgregarEtOficina()" style="width:100%;margin-top:14px;padding:12px;background:#15803d;color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;">+ Agregar referencia</button>`;
+
+  document.getElementById('tablas-contenido').innerHTML = html;
+
+  // Guardar refs en memoria para acceso rápido
+  window._etOficinaRefs = refs;
+}
+
+function calcGanEtOf(ref, p, refId) {
+  calcGanEtOfFila(ref, refId.replace(/_\d+$/, ''));
+}
+
+function calcGanEtOfFila(ref, refId0) {
+  const PORCS = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40];
+  const refs = window._etOficinaRefs;
+  if(!refs?.[ref]) return;
+  const r = refs[ref];
+  // Leer VS actual del input
+  const vsEl = document.getElementById(refId0 + '_vs');
+  if(vsEl) r.vs = getNumeroFromStr(vsEl.value);
+  PORCS.forEach(p => {
+    const refId = `${refId0}_${Math.round(p*100)}`;
+    const iniEl = document.getElementById(refId + '_ini');
+    const ganEl = document.getElementById(refId + '_gan');
+    if(!iniEl || !ganEl) return;
+    const ini = getNumeroFromStr(iniEl.value);
+    const ganancia = r.vs && r.costo ? Math.round(r.vs*(1-p) - 230000 + ini - r.costo) : null;
+    ganEl.textContent = ganancia === null ? '—' : '$' + Math.round(ganancia).toLocaleString('es-CO');
+    ganEl.style.color = ganancia === null ? '#94a3b8' : ganancia >= 200000 ? '#15803d' : ganancia >= 0 ? '#d97706' : '#dc2626';
+  });
+}
+
+async function guardarFilaEtOficina(ref, refId0) {
+  const PORCS = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40];
+  const vsEl = document.getElementById(refId0 + '_vs');
+  const vs = vsEl ? getNumeroFromStr(vsEl.value) : 0;
+  const r = window._etOficinaRefs?.[ref] || {};
+  const costo = r.costo || 0;
+  if(!vs) { mostrarToast('⚠️ Ingresa el Valor Sistema (VS)'); return; }
+  try {
+    for(let j = 0; j < PORCS.length; j++) {
+      const p = PORCS[j];
+      const refId = `${refId0}_${Math.round(p*100)}`;
+      const iniEl = document.getElementById(refId + '_ini');
+      const valor = iniEl ? getNumeroFromStr(iniEl.value) : 0;
+      const updates = { valor, costo, valor_sistema: vs };
+      const docsFilt = tablaDatos['ET_OFICINA']?.docs?.filter(d => d.referencia === ref && Math.abs(parseFloat(d.porcentaje) - p) < 0.001) || [];
+      if(docsFilt.length > 0) {
+        await fbUpdate('precios', docsFilt[0].id, updates);
+        docsFilt[0].valor = valor; docsFilt[0].costo = costo; docsFilt[0].valor_sistema = vs;
+      } else {
+        const newDoc = { tabla: 'ET_OFICINA', referencia: ref, porcentaje: p.toString(), ...updates };
+        const id = await fbAdd('precios', newDoc);
+        tablaDatos['ET_OFICINA'].docs = tablaDatos['ET_OFICINA'].docs || [];
+        tablaDatos['ET_OFICINA'].docs.push({ ...newDoc, id });
+      }
+    }
+    if(window._etOficinaRefs?.[ref]) window._etOficinaRefs[ref].vs = vs;
+    preciosCargados = false;
+    if(window.PRECIOS_DINAMICOS?.['ET_OFICINA']) delete window.PRECIOS_DINAMICOS['ET_OFICINA'];
+    mostrarToastVerde('✅ ' + ref + ' guardado');
+  } catch(e) {
+    alert('❌ Error al guardar: ' + e.message);
+  }
+}
+
+function getNumeroFromStr(s) {
+  if(!s) return 0;
+  return parseInt(s.toString().replace(/[^0-9]/g,'')) || 0;
+}
+
+function abrirEditarEtOficina(ref) {
+  const refs = window._etOficinaRefs;
+  const r = refs?.[ref] || { vs:0, costo:0, iniciales:{} };
+  const PORCS = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40];
+  const fmt = n => n ? '$'+Math.round(n).toLocaleString('es-CO') : '';
+  const modal = document.createElement('div');
+  modal.id = 'modal-tabla';
+  modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;overflow-y:auto;';
+  modal.innerHTML = `
+    <div style="background:white;border-radius:16px;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;">
+      <div style="font-weight:800;font-size:15px;margin-bottom:4px;">✏️ Editar ET OFICINA</div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:16px;">${ref}</div>
+      <div class="field"><label>Referencia</label><input type="text" id="etof-edit-ref" value="${ref}" style="width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:10px;box-sizing:border-box;"></div>
+      <div class="field"><label>💰 Costo del equipo</label><input type="text" id="etof-edit-costo" value="${fmt(r.costo)}" oninput="formatMoney(this)" placeholder="$0" style="width:100%;padding:10px;border:2px solid #fecaca;border-radius:10px;box-sizing:border-box;background:#fff5f5;"></div>
+      <div class="field"><label>📊 Valor Sistema (VS)</label><input type="text" id="etof-edit-vs" value="${fmt(r.vs)}" oninput="formatMoney(this)" placeholder="$0" style="width:100%;padding:10px;border:2px solid #dbeafe;border-radius:10px;box-sizing:border-box;background:#f0f9ff;"></div>
+      ${PORCS.map((p,j) => `
+        <div class="field"><label>${Math.round(p*100)}%</label>
+          <input type="text" id="etof-edit-${j}" value="${fmt(r.iniciales[p]||0)}" oninput="formatMoney(this)" style="width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:10px;box-sizing:border-box;"></div>`).join('')}
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button onclick="document.getElementById('modal-tabla').remove()" style="flex:1;padding:12px;background:#f1f5f9;color:#475569;border:none;border-radius:10px;font-weight:700;cursor:pointer;">Cancelar</button>
+        <button onclick="guardarEtOficina('${ref.replace(/'/g,"\\'")}',false)" style="flex:2;padding:12px;background:#ca8a04;color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;">💾 Guardar</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+function abrirAgregarEtOficina() {
+  const PORCS = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40];
+  const modal = document.createElement('div');
+  modal.id = 'modal-tabla';
+  modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;overflow-y:auto;';
+  modal.innerHTML = `
+    <div style="background:white;border-radius:16px;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;">
+      <div style="font-weight:800;font-size:15px;margin-bottom:4px;">+ Nueva referencia ET OFICINA</div>
+      <div class="field"><label>Referencia</label>
+        <div class="select-wrap"><select id="etof-edit-ref" style="width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:10px;box-sizing:border-box;font-size:14px;">
+          <option value="">Seleccionar...</option>
+          ${([...(window.CONFIG_DATA?.referencias||[])].sort()).map(r=>`<option value="${r}">${r}</option>`).join('')}
+        </select></div>
+      </div>
+      <div class="field"><label>💰 Costo del equipo</label><input type="text" id="etof-edit-costo" oninput="formatMoney(this)" placeholder="$0" style="width:100%;padding:10px;border:2px solid #fecaca;border-radius:10px;box-sizing:border-box;background:#fff5f5;"></div>
+      <div class="field"><label>📊 Valor Sistema (VS)</label><input type="text" id="etof-edit-vs" oninput="formatMoney(this)" placeholder="$0" style="width:100%;padding:10px;border:2px solid #dbeafe;border-radius:10px;box-sizing:border-box;background:#f0f9ff;"></div>
+      ${PORCS.map((p,j) => `
+        <div class="field"><label>${Math.round(p*100)}%</label>
+          <input type="text" id="etof-edit-${j}" oninput="formatMoney(this)" placeholder="$0" style="width:100%;padding:10px;border:2px solid #e2e8f0;border-radius:10px;box-sizing:border-box;"></div>`).join('')}
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button onclick="document.getElementById('modal-tabla').remove()" style="flex:1;padding:12px;background:#f1f5f9;color:#475569;border:none;border-radius:10px;font-weight:700;cursor:pointer;">Cancelar</button>
+        <button onclick="guardarEtOficina('',true)" style="flex:2;padding:12px;background:#15803d;color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;">+ Agregar</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+async function guardarEtOficina(refOld, esNuevo) {
+  const PORCS = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40];
+  const refEl = document.getElementById('etof-edit-ref');
+  const ref = (refEl.tagName === 'SELECT' ? refEl.value : refEl.value.trim());
+  if(!ref) { alert('⚠️ Selecciona la referencia'); return; }
+  const costo = getNumero('etof-edit-costo');
+  const vs = getNumero('etof-edit-vs');
+
+  try {
+    for(let j = 0; j < PORCS.length; j++) {
+      const p = PORCS[j];
+      const valor = getNumero(`etof-edit-${j}`);
+      const updates = { valor, costo, valor_sistema: vs };
+      const docsFilt = tablaDatos['ET_OFICINA']?.docs?.filter(d => d.referencia === ref && parseFloat(d.porcentaje) === p) || [];
+      if(docsFilt.length > 0) {
+        await fbUpdate('precios', docsFilt[0].id, updates);
+        docsFilt[0].valor = valor; docsFilt[0].costo = costo; docsFilt[0].valor_sistema = vs;
+      } else {
+        const newDoc = { tabla: 'ET_OFICINA', referencia: ref, porcentaje: p.toString(), ...updates };
+        await fbAdd('precios', newDoc);
+        tablaDatos['ET_OFICINA'].docs = tablaDatos['ET_OFICINA'].docs || [];
+        tablaDatos['ET_OFICINA'].docs.push(newDoc);
+      }
+    }
+    // Actualizar VS en docs de memoria
+    const docsAll = tablaDatos['ET_OFICINA']?.docs || [];
+    const docVS = docsAll.find(d => d.referencia === ref && d.valor_sistema);
+    if(docVS) { docVS.valor_sistema = vs; docVS.costo = costo; }
+
+    preciosCargados = false;
+    if(window.PRECIOS_DINAMICOS?.['ET_OFICINA']) delete window.PRECIOS_DINAMICOS['ET_OFICINA'];
+    document.getElementById('modal-tabla').remove();
+    renderTablaEtOficina(tablaDatos['ET_OFICINA'].docs);
+    mostrarToastVerde('✅ ET OFICINA actualizado');
+  } catch(e) {
+    alert('❌ Error: ' + e.message);
+  }
 }
 
 // ── Fórmulas Payjoy (tabla de precios) ──
