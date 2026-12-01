@@ -7437,6 +7437,7 @@ function renderTablaEtOficina(docs) {
       <tr style="background:#1a1a2e;color:white;font-size:10px;">
         <th style="padding:8px;text-align:left;min-width:150px;">Referencia</th>
         <th style="padding:8px;text-align:center;min-width:85px;background:#0369a1;">VS</th>
+        <th style="padding:8px;text-align:center;min-width:80px;background:#be123c;">Costo</th>
         ${PORCS.map(p => `<th style="${colStyle}background:#ca8a04;color:white;">${fmtPct(p)}</th>`).join('')}
         <th style="padding:8px;text-align:center;min-width:45px;">💾</th>
       </tr>
@@ -7448,7 +7449,7 @@ function renderTablaEtOficina(docs) {
     const marca = getMarca(ref);
     if(marca !== marcaActual) {
       marcaActual = marca;
-      html += `<tr style="background:#1a1a2e;"><td colspan="${2+PORCS.length+1}" style="color:#facc15;font-size:10px;font-weight:800;letter-spacing:2px;padding:5px 8px;text-transform:uppercase;">🏷 ${marca}</td></tr>`;
+      html += `<tr style="background:#1a1a2e;"><td colspan="${3+PORCS.length+1}" style="color:#facc15;font-size:10px;font-weight:800;letter-spacing:2px;padding:5px 8px;text-transform:uppercase;">🏷 ${marca}</td></tr>`;
     }
     const bg = i % 2 === 0 ? 'white' : '#fefce8';
     const refSafe = ref.replace(/'/g,"\\'");
@@ -7459,6 +7460,11 @@ function renderTablaEtOficina(docs) {
         <input id="${refId0}_vs" type="text" value="${r.vs ? fmt(r.vs) : ''}"
           oninput="formatMoney(this);calcGanEtOfFila('${refSafe}','${refId0}')"
           style="width:72px;padding:3px 5px;border:1.5px solid #bfdbfe;border-radius:6px;text-align:center;font-size:10px;font-weight:800;color:#1d4ed8;background:#eff6ff;">
+      </td>
+      <td style="padding:4px 6px;text-align:center;">
+        <input id="${refId0}_costo" type="text" value="${r.costo ? fmt(r.costo) : ''}"
+          oninput="formatMoney(this);calcGanEtOfFila('${refSafe}','${refId0}')"
+          style="width:72px;padding:3px 5px;border:1.5px solid #fecdd3;border-radius:6px;text-align:center;font-size:10px;font-weight:800;color:#be123c;background:#fff1f2;">
       </td>`;
 
     PORCS.forEach(p => {
@@ -7476,8 +7482,12 @@ function renderTablaEtOficina(docs) {
     });
 
     html += `<td style="padding:7px 6px;text-align:center;">
-      <button onclick="guardarFilaEtOficina('${refSafe}','${refId0}')"
-        style="padding:5px 8px;background:#15803d;color:white;border:none;border-radius:6px;cursor:pointer;font-size:11px;">💾</button>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:center;">
+        <button onclick="guardarFilaEtOficina('${refSafe}','${refId0}')"
+          style="padding:4px 8px;background:#15803d;color:white;border:none;border-radius:6px;cursor:pointer;font-size:11px;width:36px;">💾</button>
+        <button onclick="eliminarRefEtOficina('${refSafe}')"
+          style="padding:4px 8px;background:#dc2626;color:white;border:none;border-radius:6px;cursor:pointer;font-size:11px;width:36px;">🗑️</button>
+      </div>
     </td></tr>`;
   });
 
@@ -7499,9 +7509,11 @@ function calcGanEtOfFila(ref, refId0) {
   const refs = window._etOficinaRefs;
   if(!refs?.[ref]) return;
   const r = refs[ref];
-  // Leer VS actual del input
+  // Leer VS y Costo actuales del input
   const vsEl = document.getElementById(refId0 + '_vs');
   if(vsEl) r.vs = getNumeroFromStr(vsEl.value);
+  const costoEl = document.getElementById(refId0 + '_costo');
+  if(costoEl) r.costo = getNumeroFromStr(costoEl.value);
   PORCS.forEach(p => {
     const refId = `${refId0}_${Math.round(p*100)}`;
     const iniEl = document.getElementById(refId + '_ini');
@@ -7518,8 +7530,8 @@ async function guardarFilaEtOficina(ref, refId0) {
   const PORCS = [0.15, 0.20, 0.25, 0.30, 0.35, 0.40];
   const vsEl = document.getElementById(refId0 + '_vs');
   const vs = vsEl ? getNumeroFromStr(vsEl.value) : 0;
-  const r = window._etOficinaRefs?.[ref] || {};
-  const costo = r.costo || 0;
+  const costoEl = document.getElementById(refId0 + '_costo');
+  const costo = costoEl ? getNumeroFromStr(costoEl.value) : (window._etOficinaRefs?.[ref]?.costo || 0);
   if(!vs) { mostrarToast('⚠️ Ingresa el Valor Sistema (VS)'); return; }
   try {
     for(let j = 0; j < PORCS.length; j++) {
@@ -7642,6 +7654,25 @@ async function guardarEtOficina(refOld, esNuevo) {
     mostrarToastVerde('✅ ET OFICINA actualizado');
   } catch(e) {
     alert('❌ Error: ' + e.message);
+  }
+}
+
+async function eliminarRefEtOficina(ref) {
+  if(!confirm(`¿Eliminar "${ref}" de ET OFICINA?\n\nSe borrarán todos los registros de esta referencia.`)) return;
+  try {
+    const docs = tablaDatos['ET_OFICINA']?.docs?.filter(d => d.referencia === ref) || [];
+    if(!docs.length) { mostrarToast('No se encontraron registros para eliminar'); return; }
+    for(const d of docs) {
+      await fbDelete('precios', d.id);
+    }
+    tablaDatos['ET_OFICINA'].docs = (tablaDatos['ET_OFICINA'].docs || []).filter(d => d.referencia !== ref);
+    if(window._etOficinaRefs) delete window._etOficinaRefs[ref];
+    preciosCargados = false;
+    if(window.PRECIOS_DINAMICOS?.['ET_OFICINA']) delete window.PRECIOS_DINAMICOS['ET_OFICINA'];
+    renderTablaEtOficina(tablaDatos['ET_OFICINA'].docs);
+    mostrarToastVerde('🗑️ ' + ref + ' eliminado');
+  } catch(e) {
+    alert('❌ Error al eliminar: ' + e.message);
   }
 }
 
